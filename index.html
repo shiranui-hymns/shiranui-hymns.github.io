@@ -358,7 +358,8 @@
         text = decodeEntities(text);
         var lines = text
           .split("\n")
-          .map(function (l) { return l.replace(/ /g, " ").trim(); })
+          // "&amp;nbsp;" in a source page survives decoding as literal "&nbsp;" text — markup debris, never lyrics.
+          .map(function (l) { return l.replace(/&nbsp;/gi, " ").replace(/ /g, " ").trim(); })
           .filter(function (l) {
             return l.length > 0 && l !== "純唱版" && !l.startsWith("pakb-article-content") && !l.includes("<") && !l.includes("class=");
           });
@@ -425,11 +426,22 @@
           if (current.length) measures.push({ slots: current, breakAfter: breakAfter });
           current = [];
         }
-        var tokens = melody.split(/\s+/);
+        // Normalize tokens: a bar line may be glued to a note token
+        // ("5.|", "|._1", "||", "|(break)") — split it out so it is not
+        // swallowed by the note parser. Tokens without "|" are unchanged.
+        var tokens = [];
+        melody.split(/\s+/).forEach(function (raw) {
+          if (!raw) return;
+          var parts = raw.split("|");
+          parts.forEach(function (part, pi) {
+            if (pi > 0) tokens.push("|");
+            if (part) tokens.push(part);
+          });
+        });
         for (var ti = 0; ti < tokens.length; ti++) {
           var token = tokens[ti];
-          if (!token) continue;
           if (token === "|") { flush(false); continue; }
+          if (token.includes("[") || token.includes("]")) continue;
           if (token === "(break)") {
             var last = measures[measures.length - 1];
             if (current.length) flush(true);
@@ -579,10 +591,18 @@
         var verseAttacks = allSlots.filter(function (s) { return s.attack && s.section === "verse"; }).length;
         var chorusAttacks = allSlots.filter(function (s) { return s.attack && s.section === "chorus"; }).length;
 
+        // Lyric variants between sources can differ by a character or two.
+        // Tolerate a mismatch of up to 2 syllables: the assignment below is
+        // sequential, so extra syllables drop off the end of the stream and
+        // missing ones leave the final notes blank — the rest of the verse
+        // stays exactly aligned. Larger gaps still fall back to the PDF.
+        var ALIGN_TOLERANCE = 2;
+        function withinTol(n, target) { return Math.abs(n - target) <= ALIGN_TOLERANCE; }
+
         if (!parsed.hasChorusMarker && chorusStreams.length) {
           var vCount = verseStreams[0] ? verseStreams[0].length : 0;
           var cCount = chorusStreams[0] ? chorusStreams[0].length : 0;
-          if (vCount + cCount !== verseAttacks) return null;
+          if (!withinTol(vCount + cCount, verseAttacks)) return null;
           var seen = 0;
           allSlots.forEach(function (slot) {
             if (slot.attack) {
@@ -594,14 +614,14 @@
           });
         } else if (parsed.hasChorusMarker && !chorusStreams.length) {
           var total = verseAttacks + chorusAttacks;
-          if (!verseStreams.every(function (s) { return s.length === total; })) return null;
+          if (!verseStreams.every(function (s) { return withinTol(s.length, total); })) return null;
           allSlots.forEach(function (slot) { slot.section = "verse"; });
         }
 
         var vAttacks = allSlots.filter(function (s) { return s.attack && s.section === "verse"; }).length;
         var cAttacks = allSlots.filter(function (s) { return s.attack && s.section === "chorus"; }).length;
-        if (!verseStreams.every(function (s) { return s.length === vAttacks; })) return null;
-        if (cAttacks > 0 && !chorusStreams.every(function (s) { return s.length === cAttacks; })) return null;
+        if (!verseStreams.every(function (s) { return withinTol(s.length, vAttacks); })) return null;
+        if (cAttacks > 0 && !chorusStreams.every(function (s) { return withinTol(s.length, cAttacks); })) return null;
         if (cAttacks === 0 && chorusStreams.length) return null;
 
         var verseAssign = verseStreams.map(function () { return new Map(); });
