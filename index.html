@@ -1,0 +1,1600 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#faf6ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#171310" media="(prefers-color-scheme: dark)" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="聖經詩歌" />
+    <link rel="apple-touch-icon" href="assets/icon-180.png" />
+    <link rel="icon" type="image/png" href="assets/icon-192.png" />
+    <link rel="manifest" href="assets/manifest.json" />
+    <title>聖經詩歌主畫面版</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #faf6ee;
+        --surface: #fffdf7;
+        --text: #26221c;
+        --dim: #7a7263;
+        --border: #e6dcc8;
+        --accent: #7a1f2b;
+        --on-accent: #fff8ec;
+        --gold: #b8860b;
+        --radius: 12px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #171310;
+          --surface: #221c17;
+          --text: #f0e8da;
+          --dim: #a89a85;
+          --border: #3a3128;
+          --accent: #d98a94;
+          --on-accent: #2a0f14;
+          --gold: #d4a94e;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+      input { font: inherit; color: inherit; }
+      a { color: inherit; }
+      .serif { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; }
+      .wrap { margin: 0 auto; width: 100%; max-width: 48rem; padding: 0 1rem 2.5rem; }
+
+      .home-head { padding: 1.5rem 0 1rem; text-align: center; }
+      .home-head .big { font-size: 1.875rem; font-weight: 900; letter-spacing: 0.05em; }
+      .home-head p { margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--dim); }
+
+      .search-sticky { position: sticky; top: 0; z-index: 10; margin: 0 -1rem; padding: 0.5rem 1rem; background: var(--bg); }
+      .search-input {
+        width: 100%; border-radius: 999px; border: 1px solid var(--border);
+        background: var(--surface); padding: 0.75rem 1.25rem; font-size: 1rem; outline: none;
+      }
+      .search-input:focus { border-color: var(--accent); }
+
+      .col-grid { margin-top: 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+      .col-card {
+        border-radius: var(--radius); padding: 1rem; text-align: left; color: #fff;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.12); width: 100%;
+      }
+      .col-card .nm { display: block; font-size: 1.125rem; font-weight: 700; }
+      .col-card .rg { display: block; margin-top: 0.125rem; font-size: 0.75rem; opacity: 0.85; }
+      .col-card .ct { display: block; margin-top: 0.5rem; font-size: 0.875rem; font-weight: 600; }
+
+      .section-title { font-size: 1.125rem; font-weight: 700; margin: 0 0 0.25rem; }
+      .section-block { margin-top: 1.75rem; }
+
+      ul.hymn-list { list-style: none; margin: 0; padding: 0; }
+      ul.hymn-list > li { border-bottom: 1px solid var(--border); }
+      ul.hymn-list > li:last-child { border-bottom: none; }
+      .hymn-row { display: flex; width: 100%; align-items: center; gap: 0.75rem; padding: 0.75rem 0; text-align: left; }
+      .num-chip {
+        display: flex; height: 2.75rem; width: 3rem; flex-shrink: 0; align-items: center; justify-content: center;
+        border-radius: 0.5rem; font-size: 1rem; font-weight: 700; color: #fff; padding: 0 0.15rem; text-align: center;
+      }
+      .hymn-row .main { min-width: 0; flex: 1; }
+      .hymn-row .t { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; font-weight: 600; }
+      .hymn-row .s { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; color: var(--dim); }
+      .hymn-row .chev { color: var(--dim); }
+      .fav-star { color: var(--gold); margin-left: 0.25rem; }
+
+      .plain-btn {
+        width: 100%; border-radius: var(--radius); border: 1px solid var(--border);
+        background: var(--surface); padding: 0.75rem; font-size: 0.875rem; font-weight: 600;
+      }
+      .dim { color: var(--dim); }
+      .center { text-align: center; }
+      .status { margin-top: 0.5rem; text-align: center; font-size: 0.875rem; color: var(--dim); }
+      .err-text { color: #c0392b; }
+
+      .backbar { display: flex; align-items: center; gap: 0.5rem; padding: 1rem 0 0.75rem; }
+      .back-btn {
+        display: flex; height: 2.5rem; width: 2.5rem; flex-shrink: 0; align-items: center; justify-content: center;
+        border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: 1.25rem;
+      }
+      .backbar h1 { margin: 0; font-size: 1.25rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .backbar .sub { margin: 0; font-size: 0.75rem; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .backbar .txt { min-width: 0; }
+
+      .row-flex { display: flex; gap: 0.5rem; }
+      .pill-input {
+        min-width: 0; flex: 1; border-radius: 999px; border: 1px solid var(--border);
+        background: var(--surface); padding: 0.625rem 1rem; outline: none;
+      }
+      .pill-input:focus { border-color: var(--accent); }
+      .jump-input { width: 5rem; flex: none; text-align: center; }
+      .accent-btn {
+        flex-shrink: 0; border-radius: 999px; background: var(--accent); color: var(--on-accent);
+        padding: 0.5rem 1rem; font-weight: 600;
+      }
+      .accent-btn:disabled { opacity: 0.4; }
+
+      .hero { border-radius: var(--radius); padding: 1.25rem; text-align: center; color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+      .hero .c { font-size: 0.875rem; opacity: 0.85; }
+      .hero .t { margin-top: 0.25rem; font-size: 1.875rem; font-weight: 900; }
+      .hero .cat { margin-top: 0.25rem; font-size: 0.875rem; opacity: 0.85; }
+
+      .action-grid { margin-top: 0.75rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+      .save-btn {
+        display: flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 999px;
+        padding: 0.875rem 0.5rem; font-size: 1rem; font-weight: 700; color: #fff; background: #06c755;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+      }
+      .save-btn:disabled { opacity: 0.4; }
+      .copy-btn {
+        border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+        padding: 0.875rem 0.5rem; font-size: 1rem; font-weight: 700;
+      }
+      .copy-btn:disabled { opacity: 0.4; }
+
+      .tabrow { margin-top: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+      .tabs { display: flex; flex: 1; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); padding: 0.25rem; }
+      .tabs button { flex: 1; border-radius: 999px; padding: 0.625rem; font-weight: 700; }
+      .tabs button.on { background: var(--accent); color: var(--on-accent); }
+      .fav-btn { border-radius: 999px; border: 1px solid var(--border); background: var(--surface); padding: 0.625rem 1.25rem; font-weight: 600; }
+      .fav-btn.on { border-color: var(--gold); background: var(--gold); color: #fff; }
+      .fav-btn:disabled { opacity: 0.5; }
+
+      .audio-row {
+        display: flex; align-items: center; gap: 0.75rem; border-radius: var(--radius);
+        border: 1px solid var(--border); background: var(--surface); padding: 0.625rem 1rem; margin-top: 0.5rem;
+      }
+      .audio-row .lb { flex-shrink: 0; font-size: 0.875rem; font-weight: 700; }
+      .audio-row audio { min-width: 0; flex: 1; height: 2.25rem; }
+
+      .fontctl { margin-top: 0.75rem; display: flex; align-items: center; justify-content: flex-end; gap: 0.25rem; }
+      .fontctl button {
+        height: 2.5rem; width: 2.5rem; border-radius: 999px; border: 1px solid var(--border);
+        background: var(--surface); font-weight: 700;
+      }
+      .lyrics-card {
+        margin-top: 0.5rem; border-radius: var(--radius); border: 1px solid var(--border);
+        background: var(--surface); padding: 1.25rem;
+      }
+      @media (min-width: 640px) { .lyrics-card { padding: 1.75rem; } }
+      .lyrics-card section { margin-bottom: 1.25rem; }
+      .lyrics-card section:last-child { margin-bottom: 0; }
+      .lyrics-card .vlabel { margin-bottom: 0.25rem; font-weight: 900; color: var(--gold); }
+      .lyrics-card p { margin: 0; line-height: 2; }
+
+      .score-img { width: 100%; border-radius: var(--radius); border: 1px solid var(--border); background: #fff; display: block; }
+      .score-imgs { margin-top: 0.75rem; display: flex; flex-direction: column; gap: 1rem; }
+
+      .link-chips { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+      .link-chip {
+        display: inline-flex; align-items: center; min-height: 2.5rem; border-radius: 999px; border: 1px solid var(--border);
+        background: var(--surface); padding: 0.5rem 1.25rem; font-size: 0.875rem; font-weight: 600; text-decoration: none;
+      }
+
+      .neighbor-nav { margin-top: 1.5rem; display: flex; gap: 0.5rem; }
+      .neighbor-btn {
+        min-width: 0; flex: 1; border-radius: var(--radius); border: 1px solid var(--border);
+        background: var(--surface); padding: 0.75rem 1rem; text-align: left;
+      }
+      .neighbor-btn .k { display: block; font-size: 0.75rem; color: var(--dim); }
+      .neighbor-btn .t { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+
+      .about-card { border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); padding: 1.25rem; }
+      .about-stack { display: flex; flex-direction: column; gap: 1rem; font-size: 15px; line-height: 1.75; }
+      .about-card h2 { margin: 0; font-size: 1.125rem; font-weight: 700; }
+      .about-card p { margin: 0.5rem 0 0; }
+      .about-card ul { margin: 0.5rem 0 0; padding: 0; list-style: none; }
+      .about-card li { display: flex; align-items: baseline; gap: 0.5rem; margin-top: 0.5rem; }
+      .swatch { margin-top: 0.35rem; height: 0.75rem; width: 0.75rem; flex-shrink: 0; border-radius: 0.2rem; }
+
+      .install-card {
+        margin-top: 1rem; border-radius: var(--radius); border: 1px solid var(--border);
+        background: var(--surface); padding: 1rem 1.25rem; position: relative;
+      }
+      .install-card h2 { margin: 0; font-size: 1rem; font-weight: 700; }
+      .install-card p { margin: 0.4rem 0 0; font-size: 0.875rem; line-height: 1.7; color: var(--dim); }
+      .install-close {
+        position: absolute; top: 0.35rem; right: 0.35rem; height: 2.25rem; width: 2.25rem;
+        border-radius: 999px; color: var(--dim); font-size: 1.1rem;
+      }
+
+      /* Typeset lead sheet (pink chords, numbered notation) */
+      .sheet {
+        margin-top: 0.75rem; overflow: hidden; border-radius: var(--radius);
+        border: 1px solid var(--border); background: #fff; color: #000; padding: 1.1em 0.9em 1.3em;
+      }
+      .sheet .head { text-align: center; font-weight: 900; font-size: 1.55em; }
+      .sheet .keyline { font-size: 1.05em; margin: 0.35em 0 0.9em; }
+      .sheet .system { margin-bottom: 1.15em; }
+      .sheet .system.last { margin-bottom: 0; }
+      .sheet .mrow { display: flex; }
+      .sheet .gutter { width: 2.6em; flex-shrink: 0; }
+      .sheet .measure { flex-basis: 0; min-width: 0; }
+      .sheet .chordrow { position: relative; height: 1.35em; }
+      .sheet .chord { position: absolute; font-weight: 700; white-space: nowrap; color: #d6336c; font-size: 0.96em; line-height: 1.2; }
+      .sheet .noterow { display: flex; padding: 0.55em 0 0.35em; }
+      .sheet .slot { position: relative; text-align: center; flex-basis: 0; min-width: 0; font-size: 1.14em; line-height: 1.25; }
+      .sheet .acc { position: absolute; left: 0.02em; top: -0.32em; font-size: 0.62em; }
+      .sheet .octdot { position: absolute; border-radius: 999px; background: #000; width: 0.16em; height: 0.16em; left: calc(50% - 0.08em); }
+      .sheet .lyricrow { display: flex; line-height: 1.42; }
+      .sheet .lyriclabel { flex-shrink: 0; text-align: right; white-space: nowrap; width: 2.6em; padding-right: 0.25em; }
+      .sheet .syl { position: relative; text-align: center; white-space: nowrap; flex-basis: 0; min-width: 0; }
+      .sheet .syl .punct { position: absolute; font-size: 0.72em; left: calc(50% + 0.52em); }
+    </style>
+  </head>
+  <body>
+    <main class="wrap" id="app"></main>
+    <script src="assets/catalog.js"></script>
+    <script>
+      "use strict";
+      /* ============ Catalog (baked in at build time from the app's index) ============ */
+      var COLLECTIONS = [
+        { id: "shige", name: "詩歌本", color: "#7a1f2b", range: "1–780 首＋附 1–6", note: "1968 年整編本，目錄完整" },
+        { id: "buchong", name: "補充本", color: "#5b4a8a", range: "編號至 930", note: "補充本詩歌，分類跳號編排" },
+        { id: "xinge", name: "新歌頌詠", color: "#2e6b4f", range: "1–172 首", note: "目錄完整" },
+        { id: "hongben", name: "紅本新詩", color: "#b02a30", range: "編號至 75", note: "已查證曲目，少數編號待補" },
+        { id: "lanben", name: "藍本新詩", color: "#1e4f8a", range: "編號至 92", note: "公開索引僅查得部分，持續補齊" },
+        { id: "ertong", name: "兒童詩歌", color: "#c2701e", range: "編號至 920", note: "分類跳號編排" },
+        { id: "taiyu", name: "台語詩歌", color: "#0f766e", range: "已查證曲目", note: "台語詩歌選錄" },
+        { id: "qita", name: "其他詩歌", color: "#6b6257", range: "未歸入上列者", note: "其他公開索引詩歌" }
+      ];
+      var COL_BY_ID = {};
+      COLLECTIONS.forEach(function (c, i) { c.order = i; COL_BY_ID[c.id] = c; });
+      function colName(id) { return COL_BY_ID[id] ? COL_BY_ID[id].name : id; }
+      function colColor(id) { return COL_BY_ID[id] ? COL_BY_ID[id].color : "#7a1f2b"; }
+
+      var HYMNS = (window.HYMN_CATALOG || []).map(function (r) {
+        return {
+          code: r[0], collection: r[1], number: r[2], numberLabel: r[3],
+          title: r[4], category: r[5], sourceUrl: r[6], sourceName: r[7]
+        };
+      });
+      var BY_CODE = {};
+      var BY_COL = {};
+      HYMNS.forEach(function (h) {
+        BY_CODE[h.code] = h;
+        (BY_COL[h.collection] = BY_COL[h.collection] || []).push(h);
+      });
+      var TOTAL = HYMNS.length;
+
+      /* ============ Device-local favorites & recent (this home-screen copy) ============ */
+      var LS_FAV = "hymnapp.favorites.v1";
+      var LS_RECENT = "hymnapp.recent.v1";
+      var LS_INSTALL = "hymnapp.installHintHidden.v1";
+      function lsGet(key, fallback) {
+        try {
+          var v = localStorage.getItem(key);
+          return v ? JSON.parse(v) : fallback;
+        } catch (e) { return fallback; }
+      }
+      function lsSet(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage full/blocked: feature degrades silently */ }
+      }
+      function getFavorites() { return new Set(lsGet(LS_FAV, [])); }
+      function toggleFavorite(code) {
+        var favs = getFavorites();
+        var now;
+        if (favs.has(code)) { favs.delete(code); now = false; } else { favs.add(code); now = true; }
+        lsSet(LS_FAV, Array.from(favs));
+        return now;
+      }
+      function getRecent() { return lsGet(LS_RECENT, []); }
+      function markRecent(h) {
+        var label = colName(h.collection) + " " + h.numberLabel + " " + h.title;
+        var list = getRecent().filter(function (r) { return r.code !== h.code; });
+        list.unshift({ code: h.code, label: label });
+        lsSet(LS_RECENT, list.slice(0, 8));
+      }
+
+      /* ============ Small helpers ============ */
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function hymnalNetUrl(h) {
+        if (h.collection === "shige" && h.number >= 1 && h.number <= 780 && h.numberLabel.indexOf("附") !== 0)
+          return "https://www.hymnal.net/zh/hymn/ch/" + h.number;
+        if (h.collection === "buchong" && h.number >= 1)
+          return "https://www.hymnal.net/zh/hymn/ts/" + h.number;
+        return null;
+      }
+      function lyricsText(h, verses) {
+        var head = colName(h.collection) + " 第" + h.numberLabel + "首 " + h.title;
+        var body = verses.map(function (v) {
+          return [v.label ? v.label : null].concat(v.lines).filter(Boolean).join("\n");
+        }).join("\n\n");
+        return body ? head + "\n\n" + body : head;
+      }
+      /* ============ flowingstream.org hymn page parsing (same rules as the original app) ============ */
+      function decodeEntities(s) {
+        return s
+          .replace(/&#(\d+);/g, function (_, n) { return String.fromCodePoint(Number(n)); })
+          .replace(/&amp;/g, "&")
+          .replace(/&lt;/g, "<")
+          .replace(/&gt;/g, ">")
+          .replace(/&quot;/g, '"')
+          .replace(/&#39;|&apos;/g, "'");
+      }
+
+      function parseHymnPage(htmlText) {
+        var start = htmlText.indexOf("pakb-article-content");
+        var end = htmlText.indexOf("the_champ_sharing_container", start);
+        var body = start >= 0 ? htmlText.slice(start, end > start ? end : undefined) : htmlText;
+
+        var audios = [];
+        var audioRe = /<audio[^>]*>\s*<source src="([^"]+)"/g;
+        var am;
+        while ((am = audioRe.exec(body)) !== null) {
+          var url = decodeEntities(am[1] || "");
+          if (!url) continue;
+          var before = body.slice(Math.max(0, am.index - 300), am.index);
+          var label = before.includes("純唱版") && !before.slice(before.lastIndexOf("純唱版")).includes("</audio>")
+            ? "純唱版"
+            : audios.length === 0 ? "伴奏／領唱" : "音檔";
+          audios.push({ label: label, url: encodeURI(url) });
+        }
+
+        var pdfMatch = body.match(/viewer\.php\?file=([^&"]+\.pdf)/);
+        var scoreSourceUrl = pdfMatch ? decodeEntities(pdfMatch[1] || "") : null;
+
+        var text = body
+          .replace(/<audio[\s\S]*?<\/audio>/g, "")
+          .replace(/<div class="pdfjs-fullscreen">[\s\S]*?<\/div>/g, "")
+          .replace(/<div><iframe[\s\S]*?<\/iframe><\/div>/g, "")
+          .replace(/<br\s*\/?>/g, "\n")
+          .replace(/<\/(p|h2|h3|blockquote|li|div)>/g, "\n")
+          .replace(/<[^>]+>/g, "");
+        text = decodeEntities(text);
+        var lines = text
+          .split("\n")
+          .map(function (l) { return l.replace(/ /g, " ").trim(); })
+          .filter(function (l) {
+            return l.length > 0 && l !== "純唱版" && !l.startsWith("pakb-article-content") && !l.includes("<") && !l.includes("class=");
+          });
+
+        var verses = [];
+        var current = null;
+        var labelRe = /^(\d{1,2}|[（(]副[）)]|副歌|[（(]副歌[）)]|結尾|阿們)$/;
+        for (var li = 0; li < lines.length; li++) {
+          var line = lines[li];
+          if (labelRe.test(line)) {
+            current = { label: line.replace(/[()（）]/g, ""), lines: [] };
+            verses.push(current);
+          } else if (current) {
+            current.lines.push(line);
+          }
+        }
+        var filled = verses.filter(function (v) { return v.lines.length > 0; });
+        if (!filled.length && lines.length > 1) {
+          filled.push({ label: "", lines: lines.slice(1) });
+        }
+        return { verses: filled, scoreSourceUrl: scoreSourceUrl, audios: audios };
+      }
+
+      /* ============ Lead-sheet data (baked in at build time from hymnal.net) ============ */
+      var leadsheetPromise = null;
+      function loadLeadSheets() {
+        if (!leadsheetPromise) {
+          leadsheetPromise = fetch("assets/leadsheets.json")
+            .then(function (r) { return r.ok ? r.json() : {}; })
+            .catch(function () { return {}; });
+        }
+        return leadsheetPromise;
+      }
+
+      /* ============ Numbered-notation typesetting (ported from the original score.ts) ============ */
+      var PUNCT = new Set([..."，。、；：！？·…—－-「」『』（）()：;,.!?~～﹐﹑"]);
+
+      function syllablesOf(lines) {
+        var out = [];
+        for (var li = 0; li < lines.length; li++) {
+          var line = lines[li];
+          for (var ci = 0; ci < line.length; ci++) {
+            var ch = line[ci];
+            if (ch === " " || ch === "　") continue;
+            if (PUNCT.has(ch)) {
+              var prev = out[out.length - 1];
+              if (prev !== undefined) out[out.length - 1] = prev + ch;
+              continue;
+            }
+            if (/[A-Za-z0-9]/.test(ch)) return null;
+            out.push(ch);
+          }
+        }
+        return out;
+      }
+
+      function parseMelody(melody) {
+        var measures = [];
+        var current = [];
+        var section = "verse";
+        var hasChorusMarker = false;
+        var inSlur = false;
+        function flush(breakAfter) {
+          if (current.length) measures.push({ slots: current, breakAfter: breakAfter });
+          current = [];
+        }
+        var tokens = melody.split(/\s+/);
+        for (var ti = 0; ti < tokens.length; ti++) {
+          var token = tokens[ti];
+          if (!token) continue;
+          if (token === "|") { flush(false); continue; }
+          if (token === "(break)") {
+            var last = measures[measures.length - 1];
+            if (current.length) flush(true);
+            else if (last) last.breakAfter = true;
+            continue;
+          }
+          if (token === "(Chorus)") { section = "chorus"; hasChorusMarker = true; continue; }
+          if (/^\(.*\)$/.test(token) && !/[0-9]/.test(token)) continue;
+          var core = token.replace(/[()]/g, "");
+          if (core === "-") {
+            current.push({
+              kind: "hold", digit: "－", accidental: "", octave: 0, underline: 0,
+              dotted: false, duration: 1, weight: 0.8, attack: false, section: section
+            });
+          } else {
+            var digitMatch = core.match(/[0-7]/);
+            if (!digitMatch) return null;
+            var digit = digitMatch[0];
+            var octave = 0;
+            var dotted = false;
+            if (core.startsWith("._")) {
+              octave = 1;
+              dotted = core.slice(2).includes(".");
+            } else if (core.includes("_.")) {
+              octave = -1;
+              dotted = core.includes("_..");
+            } else {
+              dotted = core.includes(".");
+            }
+            var underline = core.includes("//") ? 2 : core.includes("/") ? 1 : 0;
+            var accidental = core.includes("#") ? "♯" : core.includes("b") ? "♭" : "";
+            var duration = (underline === 2 ? 0.25 : underline === 1 ? 0.5 : 1) * (dotted ? 1.5 : 1);
+            var attack = digit !== "0" && !inSlur;
+            current.push({
+              kind: digit === "0" ? "rest" : "note",
+              digit: digit, accidental: accidental, octave: octave, underline: underline,
+              dotted: dotted, duration: duration,
+              weight: attack ? Math.max(duration, 0.86) : Math.max(duration, 0.55),
+              attack: attack, section: section
+            });
+          }
+          if (token.includes(")(")) inSlur = true;
+          else if (token.includes("(")) inSlur = true;
+          else if (token.includes(")")) inSlur = false;
+        }
+        flush(false);
+        if (!measures.length) return null;
+        return { measures: measures, hasChorusMarker: hasChorusMarker };
+      }
+
+      var NOTE_SEMITONES = {
+        C: 0, "C#": 1, Db: 1, D: 2, "D#": 3, Eb: 3, E: 4, F: 5, "F#": 6, Gb: 6,
+        G: 7, "G#": 8, Ab: 8, A: 9, "A#": 10, Bb: 10, B: 11
+      };
+      var SHARP_NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+      var FLAT_NAMES = ["C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B"];
+
+      function transposeChord(name, shift, preferFlats) {
+        var names = preferFlats ? FLAT_NAMES : SHARP_NAMES;
+        function move(root) {
+          var semi = NOTE_SEMITONES[root];
+          if (semi === undefined) return root;
+          return names[(((semi + shift) % 12) + 12) % 12] || root;
+        }
+        var m = name.match(/^([A-G](?:#|b)?)([^/]*)(?:\/([A-G](?:#|b)?))?$/);
+        if (!m) return name;
+        var root = move(m[1] || "");
+        var suffix = m[2] || "";
+        var bass = m[3] ? "/" + move(m[3]) : "";
+        return root + suffix + bass;
+      }
+
+      function parseChords(chords, shift, preferFlats) {
+        var measures = [];
+        var current = [];
+        var offset = 0;
+        var prevName = null;
+        function flush() {
+          if (offset > 0 || current.length) measures.push({ chords: current, beats: offset });
+          current = [];
+          offset = 0;
+        }
+        var tokens = chords.split(/\s+/);
+        for (var ti = 0; ti < tokens.length; ti++) {
+          var token = tokens[ti];
+          if (!token) continue;
+          if (token === "|") { flush(); continue; }
+          var duration = 1;
+          var name = token;
+          if (token.endsWith(".")) {
+            duration = 1.5;
+            name = token.slice(0, -1);
+          } else if (token.endsWith("/") && !token.includes("/")) {
+            duration = 0.5;
+            name = token.slice(0, -1);
+          } else if (/^[A-G][^/]*\/$/.test(token)) {
+            duration = 0.5;
+            name = token.slice(0, -1);
+          }
+          if (name !== "-" && name !== "0") {
+            var transposed = transposeChord(name, shift, preferFlats);
+            if (transposed !== prevName) current.push({ name: transposed, offset: offset });
+            prevName = transposed;
+          } else if (name === "0") {
+            prevName = null;
+          }
+          offset += duration;
+        }
+        flush();
+        return measures;
+      }
+
+      var VERSE_LABELS = ["一）", "二）", "三）", "四）", "五）", "六）", "七）", "八）", "九）", "十）"];
+
+      function buildTypeset(leadsheet, verses) {
+        var keyMatch = leadsheet.key.match(/^([A-G](?:#|b)?)\s+(Major|Minor)$/);
+        if (!keyMatch) return null;
+        var tonic = keyMatch[1] || "C";
+        var isMinor = keyMatch[2] === "Minor";
+        var tonicSemi = NOTE_SEMITONES[tonic];
+        if (tonicSemi === undefined) return null;
+        var shift = isMinor ? tonicSemi - 9 : tonicSemi;
+        var preferFlats =
+          tonic.includes("b") || ["F", "Dm", "Gm", "Cm", "Fm"].includes(tonic + (isMinor ? "m" : ""));
+        var keyLabel = tonic.replace("b", "♭").replace("#", "♯") + (isMinor ? "小調" : "大調");
+
+        var parsed = parseMelody(leadsheet.melody);
+        if (!parsed) return null;
+        var chordMeasures = parseChords(leadsheet.chords, shift, preferFlats);
+        if (chordMeasures.length !== parsed.measures.length) return null;
+
+        var verseStreams = [];
+        var chorusStreams = [];
+        for (var vi = 0; vi < verses.length; vi++) {
+          var v = verses[vi];
+          var syl = syllablesOf(v.lines);
+          if (!syl || !syl.length) return null;
+          if (/^\d{1,2}$/.test(v.label)) verseStreams.push(syl);
+          else if (v.label === "副" || v.label === "副歌") chorusStreams.push(syl);
+          else if (v.label === "" && verses.length === 1) verseStreams.push(syl);
+          else return null;
+        }
+        if (!verseStreams.length) return null;
+
+        var allSlots = [];
+        parsed.measures.forEach(function (m) { allSlots = allSlots.concat(m.slots); });
+        var verseAttacks = allSlots.filter(function (s) { return s.attack && s.section === "verse"; }).length;
+        var chorusAttacks = allSlots.filter(function (s) { return s.attack && s.section === "chorus"; }).length;
+
+        if (!parsed.hasChorusMarker && chorusStreams.length) {
+          var vCount = verseStreams[0] ? verseStreams[0].length : 0;
+          var cCount = chorusStreams[0] ? chorusStreams[0].length : 0;
+          if (vCount + cCount !== verseAttacks) return null;
+          var seen = 0;
+          allSlots.forEach(function (slot) {
+            if (slot.attack) {
+              seen += 1;
+              if (seen > vCount) slot.section = "chorus";
+            } else if (seen >= vCount && seen > 0) {
+              slot.section = "chorus";
+            }
+          });
+        } else if (parsed.hasChorusMarker && !chorusStreams.length) {
+          var total = verseAttacks + chorusAttacks;
+          if (!verseStreams.every(function (s) { return s.length === total; })) return null;
+          allSlots.forEach(function (slot) { slot.section = "verse"; });
+        }
+
+        var vAttacks = allSlots.filter(function (s) { return s.attack && s.section === "verse"; }).length;
+        var cAttacks = allSlots.filter(function (s) { return s.attack && s.section === "chorus"; }).length;
+        if (!verseStreams.every(function (s) { return s.length === vAttacks; })) return null;
+        if (cAttacks > 0 && !chorusStreams.every(function (s) { return s.length === cAttacks; })) return null;
+        if (cAttacks === 0 && chorusStreams.length) return null;
+
+        var verseAssign = verseStreams.map(function () { return new Map(); });
+        var chorusAssign = chorusStreams.map(function () { return new Map(); });
+        var vii = 0;
+        var cii = 0;
+        allSlots.forEach(function (slot) {
+          if (!slot.attack) return;
+          if (slot.section === "verse") {
+            verseStreams.forEach(function (stream, i) {
+              var s = stream[vii];
+              if (s !== undefined) verseAssign[i].set(slot, s);
+            });
+            vii += 1;
+          } else {
+            chorusStreams.forEach(function (stream, i) {
+              var s = stream[cii];
+              if (s !== undefined) chorusAssign[i].set(slot, s);
+            });
+            cii += 1;
+          }
+        });
+
+        var measures = parsed.measures.map(function (m, i) {
+          return {
+            slots: m.slots,
+            chords: chordMeasures[i] ? chordMeasures[i].chords : [],
+            beats: m.slots.reduce(function (sum, s) { return sum + s.duration; }, 0),
+            weight: m.slots.reduce(function (sum, s) { return sum + s.weight; }, 0),
+            breakAfter: m.breakAfter
+          };
+        });
+
+        var groups = [];
+        var group = [];
+        measures.forEach(function (m) {
+          group.push(m);
+          if (m.breakAfter || group.length >= 4) { groups.push(group); group = []; }
+        });
+        if (group.length) groups.push(group);
+
+        var systems = groups.map(function (groupMeasures, gi) {
+          var slots = [];
+          groupMeasures.forEach(function (m) { slots = slots.concat(m.slots); });
+          var hasVerse = slots.some(function (s) { return s.section === "verse" && s.attack; });
+          var hasChorus = slots.some(function (s) { return s.section === "chorus" && s.attack; });
+          var rows = [];
+          if (hasVerse) {
+            verseStreams.forEach(function (_, i) {
+              rows.push({
+                label: verseStreams.length > 1 ? (VERSE_LABELS[i] || (i + 1) + "）") : "",
+                syllables: slots.map(function (s) { var val = verseAssign[i].get(s); return val === undefined ? null : val; })
+              });
+            });
+          }
+          if (hasChorus) {
+            chorusStreams.forEach(function (_, i) {
+              rows.push({
+                label: i === 0 ? "（副）" : "",
+                syllables: slots.map(function (s) { var val = chorusAssign[i].get(s); return val === undefined ? null : val; })
+              });
+            });
+          }
+          return {
+            measures: groupMeasures,
+            rows: rows,
+            weight: groupMeasures.reduce(function (sum, m) { return sum + m.weight; }, 0),
+            isLast: gi === groups.length - 1
+          };
+        });
+
+        return {
+          keyLabel: keyLabel,
+          time: leadsheet.time,
+          systems: systems,
+          maxWeight: Math.max.apply(null, systems.map(function (s) { return s.weight; }).concat([1]))
+        };
+      }
+      /* ============ Typeset sheet -> PNG (same layout as on screen) ============ */
+      var SERIF = '"Noto Serif TC", "Songti TC", "PMingLiU", serif';
+      var CHORD_COLOR = "#d6336c";
+
+      function drawChord(ctx, name, x, y, size) {
+        ctx.fillStyle = CHORD_COLOR;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        var cx = x;
+        var parts = name.match(/^([A-G])([♯♭])?([^/]*)(\/.*)?$/);
+        if (!parts) {
+          ctx.font = "700 " + size + "px " + SERIF;
+          ctx.fillText(name, x, y);
+          return;
+        }
+        ctx.font = "700 " + size + "px " + SERIF;
+        ctx.fillText(parts[1] || "", cx, y);
+        cx += ctx.measureText(parts[1] || "").width;
+        if (parts[2]) {
+          ctx.font = "700 " + size * 0.72 + "px " + SERIF;
+          ctx.fillText(parts[2], cx, y - size * 0.34);
+          cx += ctx.measureText(parts[2]).width;
+        }
+        var suffix = parts[3] || "";
+        var suffixMatch = suffix.match(/^([^0-9]*)([0-9].*)?$/);
+        if (suffixMatch && suffixMatch[1]) {
+          ctx.font = "700 " + size + "px " + SERIF;
+          ctx.fillText(suffixMatch[1], cx, y);
+          cx += ctx.measureText(suffixMatch[1]).width;
+        }
+        if (suffixMatch && suffixMatch[2]) {
+          ctx.font = "700 " + size * 0.72 + "px " + SERIF;
+          ctx.fillText(suffixMatch[2], cx, y + size * 0.18);
+          cx += ctx.measureText(suffixMatch[2]).width;
+        }
+        if (parts[4]) {
+          ctx.font = "700 " + size * 0.85 + "px " + SERIF;
+          ctx.fillText(parts[4], cx, y);
+        }
+      }
+
+      function renderTypesetPng(score, header, fileName) {
+        return document.fonts.ready.catch(function () {}).then(function () {
+          var width = 1240;
+          var pad = 56;
+          var gutter = 104;
+          var unit = (width - pad * 2 - gutter) / score.maxWeight;
+          var lyricSize = Math.min(54, unit * 0.94);
+          var noteSize = lyricSize * 1.14;
+          var chordSize = lyricSize * 0.96;
+          var chordRowH = chordSize * 1.35;
+          var noteRowH = noteSize * 1.62;
+          var lyricRowH = lyricSize * 1.42;
+          var systemGap = lyricSize * 0.85;
+          var headerH = 168;
+
+          var height = headerH + pad;
+          score.systems.forEach(function (system) {
+            height += chordRowH + noteRowH + system.rows.length * lyricRowH + systemGap;
+          });
+          var canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = Math.ceil(height);
+          var ctx = canvas.getContext("2d");
+          if (!ctx) return null;
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#111111";
+
+          ctx.textAlign = "center";
+          ctx.textBaseline = "alphabetic";
+          ctx.font = "900 56px " + SERIF;
+          ctx.fillText(header.numberText + "　" + header.title, width / 2, pad + 56);
+          ctx.textAlign = "left";
+          ctx.font = "400 40px " + SERIF;
+          ctx.fillText(score.keyLabel + "　" + score.time, pad, pad + 122);
+
+          var y = headerH;
+          score.systems.forEach(function (system) {
+            var x0 = pad + gutter;
+            var measureX = [];
+            var mx = x0;
+            system.measures.forEach(function (measure) {
+              measureX.push(mx);
+              mx += measure.weight * unit;
+            });
+
+            system.measures.forEach(function (measure, mi) {
+              var startX = measureX[mi] !== undefined ? measureX[mi] : x0;
+              measure.chords.forEach(function (chord) {
+                var frac = measure.beats > 0 ? chord.offset / measure.beats : 0;
+                drawChord(ctx, chord.name, startX + frac * measure.weight * unit, y + chordSize, chordSize);
+              });
+            });
+
+            var noteY = y + chordRowH + noteSize;
+            var slotCenters = [];
+            system.measures.forEach(function (measure, mi) {
+              var sx = measureX[mi] !== undefined ? measureX[mi] : x0;
+              measure.slots.forEach(function (slot) {
+                var w = slot.weight * unit;
+                var center = sx + w / 2;
+                slotCenters.push(center);
+                ctx.fillStyle = "#111111";
+                ctx.textAlign = "center";
+                if (slot.kind === "hold") {
+                  ctx.font = "400 " + noteSize + "px " + SERIF;
+                  ctx.fillText("－", center, noteY);
+                } else {
+                  ctx.font = "400 " + noteSize + "px " + SERIF;
+                  var digitW = ctx.measureText(slot.digit).width;
+                  if (slot.accidental) {
+                    ctx.font = "400 " + noteSize * 0.66 + "px " + SERIF;
+                    ctx.fillText(slot.accidental, center - digitW / 2 - noteSize * 0.2, noteY - noteSize * 0.28);
+                    ctx.font = "400 " + noteSize + "px " + SERIF;
+                  }
+                  ctx.fillText(slot.digit, center, noteY);
+                  if (slot.dotted && slot.kind === "note") {
+                    ctx.font = "400 " + noteSize * 0.8 + "px " + SERIF;
+                    ctx.fillText("．", center + digitW / 2 + noteSize * 0.14, noteY);
+                  }
+                  if (slot.octave !== 0) {
+                    ctx.beginPath();
+                    ctx.arc(
+                      center,
+                      slot.octave > 0 ? noteY - noteSize * 1.18 : noteY + noteSize * 0.34,
+                      Math.max(3, noteSize * 0.07),
+                      0, Math.PI * 2
+                    );
+                    ctx.fill();
+                  }
+                  if (slot.underline > 0) {
+                    ctx.fillRect(center - digitW / 2 - 2, noteY + noteSize * 0.16, digitW + 4, 3);
+                    if (slot.underline > 1) {
+                      ctx.fillRect(center - digitW / 2 - 2, noteY + noteSize * 0.3, digitW + 4, 3);
+                    }
+                  }
+                }
+                sx += w;
+              });
+              var endX = (measureX[mi] !== undefined ? measureX[mi] : x0) + measure.weight * unit;
+              var isFinal = system.isLast && mi === system.measures.length - 1;
+              ctx.fillStyle = "#111111";
+              ctx.fillRect(endX - 1, y + chordRowH + noteSize * 0.08, 2, noteRowH - noteSize * 0.3);
+              if (isFinal) ctx.fillRect(endX + 6, y + chordRowH + noteSize * 0.08, 5, noteRowH - noteSize * 0.3);
+            });
+
+            system.rows.forEach(function (row, ri) {
+              var rowY = y + chordRowH + noteRowH + ri * lyricRowH + lyricSize;
+              ctx.fillStyle = "#111111";
+              ctx.font = "400 " + lyricSize + "px " + SERIF;
+              if (row.label) {
+                ctx.textAlign = "right";
+                ctx.fillText(row.label, x0 - 10, rowY);
+              }
+              ctx.textAlign = "center";
+              row.syllables.forEach(function (syl, si) {
+                if (!syl) return;
+                var center = slotCenters[si];
+                if (center === undefined) return;
+                var main = syl[0] || "";
+                var punct = syl.slice(1);
+                ctx.fillText(main, center, rowY);
+                if (punct) {
+                  ctx.font = "400 " + lyricSize * 0.72 + "px " + SERIF;
+                  ctx.textAlign = "left";
+                  ctx.fillText(punct, center + lyricSize * 0.5, rowY);
+                  ctx.textAlign = "center";
+                  ctx.font = "400 " + lyricSize + "px " + SERIF;
+                }
+              });
+            });
+
+            y += chordRowH + noteRowH + system.rows.length * lyricRowH + systemGap;
+          });
+
+          return new Promise(function (resolve) {
+            canvas.toBlob(function (blob) {
+              resolve(blob ? { blob: blob, name: fileName, url: URL.createObjectURL(blob) } : null);
+            }, "image/png");
+          });
+        });
+      }
+
+      /* ============ PDF page canvas -> trimmed PNG (ported from the original) ============ */
+      function canvasToPngImage(canvas, name) {
+        var sx = 0, sy = 0, sw = canvas.width, sh = canvas.height;
+        try {
+          var probe = document.createElement("canvas");
+          probe.width = canvas.width;
+          probe.height = canvas.height;
+          var pctx = probe.getContext("2d", { willReadFrequently: true });
+          if (pctx) {
+            pctx.fillStyle = "#ffffff";
+            pctx.fillRect(0, 0, probe.width, probe.height);
+            pctx.drawImage(canvas, 0, 0);
+            var data = pctx.getImageData(0, 0, probe.width, probe.height).data;
+            var minX = probe.width, minY = probe.height, maxX = -1, maxY = -1;
+            var step = 4;
+            for (var yy = 0; yy < probe.height; yy += step) {
+              for (var xx = 0; xx < probe.width; xx += step) {
+                var i = (yy * probe.width + xx) * 4;
+                var r = data[i] || 0, g = data[i + 1] || 0, b = data[i + 2] || 0;
+                if (r < 235 || g < 235 || b < 235) {
+                  if (xx < minX) minX = xx;
+                  if (xx > maxX) maxX = xx;
+                  if (yy < minY) minY = yy;
+                  if (yy > maxY) maxY = yy;
+                }
+              }
+            }
+            if (maxX >= 0) {
+              var padPx = Math.round(canvas.width * 0.035);
+              sx = Math.max(0, minX - padPx);
+              sy = Math.max(0, minY - padPx);
+              sw = Math.min(canvas.width - sx, maxX - minX + padPx * 2);
+              sh = Math.min(canvas.height - sy, maxY - minY + padPx * 2);
+            }
+          }
+        } catch (e) { /* keep the full page */ }
+        var out = document.createElement("canvas");
+        out.width = sw;
+        out.height = sh;
+        var ctx = out.getContext("2d");
+        if (!ctx) return Promise.resolve(null);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, out.width, out.height);
+        ctx.drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
+        return new Promise(function (resolve) {
+          out.toBlob(function (blob) {
+            resolve(blob ? { blob: blob, name: name, url: URL.createObjectURL(blob) } : null);
+          }, "image/png");
+        });
+      }
+
+      /* ============ Original score PDF rendering via pdf.js (CDN, classic build) ============ */
+      var pdfjsPromise = null;
+      function loadPdfJs() {
+        if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+        if (!pdfjsPromise) {
+          pdfjsPromise = new Promise(function (resolve, reject) {
+            var s = document.createElement("script");
+            s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+            s.onload = function () {
+              window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+                "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+              resolve(window.pdfjsLib);
+            };
+            s.onerror = function () { reject(new Error("pdf.js load failed")); };
+            document.head.appendChild(s);
+          });
+        }
+        return pdfjsPromise;
+      }
+
+      function renderPdfImages(scoreUrl, baseName) {
+        return loadPdfJs()
+          .then(function (pdfjsLib) {
+            return fetch(encodeURI(scoreUrl)).then(function (res) {
+              if (!res.ok) throw new Error("HTTP " + res.status);
+              return res.arrayBuffer();
+            }).then(function (buf) {
+              return pdfjsLib.getDocument({ data: buf }).promise;
+            });
+          })
+          .then(function (pdf) {
+            var images = [];
+            var total = pdf.numPages;
+            var pageLoop = function (p) {
+              if (p > total) return Promise.resolve(images);
+              return pdf.getPage(p).then(function (page) {
+                var v1 = page.getViewport({ scale: 1 });
+                var viewport = page.getViewport({ scale: 1300 / v1.width });
+                var canvas = document.createElement("canvas");
+                canvas.width = Math.ceil(viewport.width);
+                canvas.height = Math.ceil(viewport.height);
+                var ctx = canvas.getContext("2d");
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                return page.render({ canvasContext: ctx, viewport: viewport }).promise
+                  .then(function () {
+                    var name = total > 1 ? baseName + "_第" + p + "頁.png" : baseName + ".png";
+                    return canvasToPngImage(canvas, name);
+                  })
+                  .then(function (img) {
+                    if (img) images.push(img);
+                    return pageLoop(p + 1);
+                  });
+              });
+            };
+            return pageLoop(1);
+          });
+      }
+
+      /* ============ On-screen typeset sheet (DOM) ============ */
+      function chordNameHtml(name) {
+        var m = name.match(/^([A-G])([♯♭])?([^/]*)(\/.*)?$/);
+        if (!m) return esc(name);
+        var suffix = (m[3] || "").match(/^([^0-9]*)([0-9].*)?$/);
+        var html = esc(m[1]);
+        if (m[2]) html += '<sup style="font-size:0.72em">' + esc(m[2]) + "</sup>";
+        if (suffix && suffix[1]) html += esc(suffix[1]);
+        if (suffix && suffix[2]) html += '<sub style="font-size:0.72em">' + esc(suffix[2]) + "</sub>";
+        if (m[4]) html += '<span style="font-size:0.85em">' + esc(m[4]) + "</span>";
+        return html;
+      }
+
+      function typesetSheetHtml(score, numberText, title, ariaLabel) {
+        var fontSize = "clamp(11px, " + (82 / (score.maxWeight + 2.6)).toFixed(2) + "vw, 21px)";
+        var html = '<div class="sheet serif" role="img" aria-label="' + esc(ariaLabel) + '" style="font-size:' + fontSize + '">';
+        html += '<div class="head">' + esc(numberText) + "　" + esc(title) + "</div>";
+        html += '<div class="keyline">' + esc(score.keyLabel) + "　" + esc(score.time) + "</div>";
+        score.systems.forEach(function (system, si) {
+          html += '<div class="system' + (si === score.systems.length - 1 ? " last" : "") + '">';
+          html += '<div class="mrow"><div class="gutter"></div>';
+          system.measures.forEach(function (measure, mi) {
+            var isFinalBar = system.isLast && mi === system.measures.length - 1;
+            html += '<div class="measure" style="flex-grow:' + measure.weight + '">';
+            html += '<div class="chordrow">';
+            measure.chords.forEach(function (chord) {
+              var left = measure.beats > 0 ? (chord.offset / measure.beats) * 100 : 0;
+              html += '<span class="chord" style="left:' + left + '%">' + chordNameHtml(chord.name) + "</span>";
+            });
+            html += "</div>";
+            html += '<div class="noterow" style="border-right:' + (isFinalBar ? "4px double #111" : "1.5px solid #111") + '">';
+            measure.slots.forEach(function (slot) {
+              html += '<span class="slot" style="flex-grow:' + slot.weight + '">';
+              if (slot.accidental) html += '<span class="acc">' + esc(slot.accidental) + "</span>";
+              var under = "";
+              if (slot.underline > 0) {
+                under = ' style="border-bottom:1.5px solid #111;padding:0 0.06em' +
+                  (slot.underline > 1 ? ";box-shadow:0 3.5px 0 -2px #111" : "") + '"';
+              }
+              html += "<span" + under + ">" + esc(slot.digit) + "</span>";
+              if (slot.dotted && slot.kind === "note") html += '<span style="font-size:0.8em">．</span>';
+              if (slot.octave !== 0) {
+                html += '<span class="octdot" style="' + (slot.octave > 0 ? "top:-0.42em" : "bottom:-0.34em") + '"></span>';
+              }
+              html += "</span>";
+            });
+            html += "</div></div>";
+          });
+          html += "</div>";
+          system.rows.forEach(function (row) {
+            html += '<div class="lyricrow"><div class="lyriclabel">' + esc(row.label) + "</div>";
+            var start = 0;
+            system.measures.forEach(function (measure) {
+              html += '<div style="display:flex;flex-grow:' + measure.weight + ';flex-basis:0;min-width:0">';
+              measure.slots.forEach(function (slot, sli) {
+                var syl = row.syllables[start + sli];
+                html += '<span class="syl" style="flex-grow:' + slot.weight + '">';
+                if (syl) {
+                  html += esc(syl[0]);
+                  if (syl.length > 1) html += '<span class="punct">' + esc(syl.slice(1)) + "</span>";
+                } else {
+                  html += "　";
+                }
+                html += "</span>";
+              });
+              html += "</div>";
+              start += measure.slots.length;
+            });
+            html += "</div>";
+          });
+          html += "</div>";
+        });
+        html += "</div>";
+        return html;
+      }
+      /* ============ Views ============ */
+      var app = document.getElementById("app");
+      var view = { kind: "home" };
+      var homeQuery = "";
+
+      function go(v) {
+        view = v;
+        window.scrollTo({ top: 0 });
+        render();
+      }
+
+      function hymnListHtml(hymns, showCollection) {
+        if (!hymns.length) return "";
+        var favs = getFavorites();
+        var html = '<ul class="hymn-list">';
+        hymns.forEach(function (h) {
+          var sub = [showCollection ? colName(h.collection) : null, h.category].filter(Boolean).join(" · ") || " ";
+          html += '<li><button type="button" class="hymn-row" data-open="' + esc(h.code) + '">';
+          html += '<span class="num-chip serif" style="background:' + colColor(h.collection) + '">' + esc(h.numberLabel) + "</span>";
+          html += '<span class="main"><span class="t serif">' + esc(h.title) +
+            (favs.has(h.code) ? '<span class="fav-star" aria-label="已收藏">★</span>' : "") + "</span>";
+          html += '<span class="s">' + esc(sub) + "</span></span>";
+          html += '<span class="chev" aria-hidden="true">›</span>';
+          html += "</button></li>";
+        });
+        html += "</ul>";
+        return html;
+      }
+
+      function searchAll(query) {
+        var q = query.trim();
+        if (!q) return [];
+        var num = Number(q);
+        var out = HYMNS.filter(function (h) {
+          return h.title.includes(q) ||
+            (h.category && h.category.includes(q)) ||
+            h.numberLabel === q ||
+            (!isNaN(num) && num !== 0 && h.number === num);
+        });
+        out.sort(function (a, b) {
+          return (COL_BY_ID[a.collection].order - COL_BY_ID[b.collection].order) ||
+            ((BY_COL[a.collection].indexOf(a)) - (BY_COL[b.collection].indexOf(b)));
+        });
+        return out.slice(0, 200);
+      }
+
+      function isStandalone() {
+        return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+          window.navigator.standalone === true;
+      }
+
+      function renderHome() {
+        var counts = {};
+        HYMNS.forEach(function (h) { counts[h.collection] = (counts[h.collection] || 0) + 1; });
+        var html = "";
+        html += '<header class="home-head"><div class="serif big">詩歌</div>' +
+          "<p>詩歌本、補充本、紅本／藍本新詩、兒童詩歌…點開直接看歌詞與歌譜（少數待補） · 已收錄 " + TOTAL + " 首</p></header>";
+        html += '<div class="search-sticky"><input id="home-search" class="search-input" type="search" ' +
+          'aria-label="搜尋詩歌（曲名、分類或編號）" placeholder="搜尋曲名、分類或編號，如：奇異恩典、23" value="' + esc(homeQuery) + '"></div>';
+        html += '<div id="home-body">';
+        html += homeBodyHtml(counts);
+        html += "</div>";
+        app.innerHTML = html;
+        var input = document.getElementById("home-search");
+        input.addEventListener("input", function () {
+          homeQuery = input.value;
+          document.getElementById("home-body").innerHTML = homeBodyHtml(counts);
+          bindHomeBody();
+        });
+        bindHomeBody();
+      }
+
+      function homeBodyHtml(counts) {
+        if (homeQuery.trim()) {
+          var results = searchAll(homeQuery);
+          var html = '<section aria-label="搜尋結果" style="margin-top:0.5rem">';
+          if (!results.length) {
+            html += '<p class="center dim" style="padding:1.5rem 0">找不到「' + esc(homeQuery.trim()) + '」。可換曲名關鍵字，或先確認編號屬於哪一本。</p>';
+          }
+          html += hymnListHtml(results, true);
+          html += "</section>";
+          return html;
+        }
+        var html = "";
+        if (!isStandalone() && !lsGet(LS_INSTALL, false)) {
+          html += '<div class="install-card"><button type="button" class="install-close" id="install-close" aria-label="關閉加入主畫面提示">✕</button>' +
+            '<h2 class="serif">把詩歌放上主畫面</h2>' +
+            "<p>iPhone：用 Safari 開啟本頁，點下方「分享」→「加入主畫面」，桌面就會出現詩歌圖示，點了直接全螢幕使用。<br>Android：用 Chrome 開啟，點右上選單 →「加入主畫面」。</p></div>";
+        }
+        html += '<div class="col-grid">';
+        COLLECTIONS.forEach(function (c) {
+          html += '<button type="button" class="col-card" data-col="' + c.id + '" style="background:linear-gradient(150deg, ' + c.color + ", " + c.color + 'cc)">' +
+            '<span class="nm serif">' + esc(c.name) + "</span>" +
+            '<span class="rg">' + esc(c.range) + "</span>" +
+            '<span class="ct">已收錄 ' + (counts[c.id] || 0) + " 首</span></button>";
+        });
+        html += "</div>";
+        var favs = getFavorites();
+        if (favs.size) {
+          var favHymns = HYMNS.filter(function (h) { return favs.has(h.code); });
+          favHymns.sort(function (a, b) {
+            return (COL_BY_ID[a.collection].order - COL_BY_ID[b.collection].order) ||
+              (BY_COL[a.collection].indexOf(a) - BY_COL[b.collection].indexOf(b));
+          });
+          html += '<section class="section-block" aria-label="我的收藏"><h2 class="section-title serif">★ 我的收藏</h2>' +
+            hymnListHtml(favHymns, true) + "</section>";
+        }
+        var recent = getRecent().filter(function (r) { return BY_CODE[r.code]; });
+        if (recent.length) {
+          html += '<section class="section-block" aria-label="最近閱讀"><h2 class="section-title serif">最近閱讀</h2><ul class="hymn-list">';
+          recent.forEach(function (r) {
+            html += '<li><button type="button" class="hymn-row" data-open="' + esc(r.code) + '"><span class="main"><span class="t" style="font-weight:400">' + esc(r.label) + '</span></span><span class="chev" aria-hidden="true">›</span></button></li>';
+          });
+          html += "</ul></section>";
+        }
+        html += '<button type="button" class="plain-btn" data-nav="about" style="margin-top:2rem">收錄範圍與來源說明</button>';
+        return html;
+      }
+
+      function bindHomeBody() {
+        var close = document.getElementById("install-close");
+        if (close) {
+          close.addEventListener("click", function () {
+            lsSet(LS_INSTALL, true);
+            render();
+          });
+        }
+      }
+
+      function backBarHtml(title, sub, color) {
+        return '<div class="backbar"><button type="button" class="back-btn" data-nav="home" aria-label="返回">‹</button>' +
+          '<div class="txt"><h1 class="serif"' + (color ? ' style="color:' + color + '"' : "") + ">" + esc(title) + "</h1>" +
+          (sub ? '<p class="sub">' + esc(sub) + "</p>" : "") + "</div></div>";
+      }
+
+      function renderCollection(id) {
+        var meta = COL_BY_ID[id];
+        var all = BY_COL[id] || [];
+        app.innerHTML =
+          backBarHtml(meta ? meta.name : id, meta ? meta.range + " · " + meta.note : "", meta ? meta.color : undefined) +
+          '<div class="row-flex">' +
+          '<input id="col-search" class="pill-input" type="search" aria-label="在' + esc(meta ? meta.name : "") + '中搜尋" placeholder="搜尋曲名或分類">' +
+          '<input id="col-jump" class="pill-input jump-input" aria-label="跳到編號" placeholder="編號" inputmode="numeric">' +
+          '<button type="button" class="accent-btn" id="col-go" disabled>前往</button></div>' +
+          '<p id="col-jump-msg" class="status" role="status" style="text-align:left"></p>' +
+          '<p id="col-count" class="dim" style="margin:0.75rem 0 0;font-size:0.875rem"></p>' +
+          '<div id="col-list"></div>';
+
+        var q = "";
+        var jump = "";
+        function currentList() {
+          var query = q.trim();
+          if (!query) return all;
+          return all.filter(function (h) {
+            return h.title.includes(query) || (h.category && h.category.includes(query)) || h.numberLabel.includes(query);
+          });
+        }
+        function updateList() {
+          var list = currentList();
+          document.getElementById("col-count").textContent = "共 " + list.length + " 首";
+          document.getElementById("col-list").innerHTML =
+            list.length ? hymnListHtml(list, false)
+              : '<p class="center dim" style="padding:2rem 0">' + (q.trim() ? "沒有符合的詩歌。" : "此收藏尚無曲目。") + "</p>";
+        }
+        function updateJump() {
+          var target = jump ? all.find(function (h) { return h.numberLabel === jump; }) : null;
+          document.getElementById("col-go").disabled = !target;
+          document.getElementById("col-jump-msg").textContent =
+            jump && !target ? (meta ? meta.name : "") + "第 " + jump + " 首尚未查得曲目（可能未收錄於公開索引）。" : "";
+          return target;
+        }
+        document.getElementById("col-search").addEventListener("input", function (e) { q = e.target.value; updateList(); });
+        document.getElementById("col-jump").addEventListener("input", function (e) {
+          jump = e.target.value.replace(/[^0-9附]/g, "");
+          e.target.value = jump;
+          updateJump();
+        });
+        document.getElementById("col-go").addEventListener("click", function () {
+          var target = updateJump();
+          if (target) go({ kind: "hymn", code: target.code });
+        });
+        updateList();
+      }
+
+      /* ---------- Hymn detail ---------- */
+      var contentCache = new Map();
+
+      function fetchHymnContent(h) {
+        if (contentCache.has(h.code)) return contentCache.get(h.code);
+        var p;
+        if (!h.sourceUrl.startsWith("https://flowingstream.org/hymn/")) {
+          p = Promise.resolve({
+            verses: [], scoreUrl: null, audios: [], leadsheet: null,
+            error: "這首詩歌的公開來源沒有可直接載入的歌詞與歌譜，請點下方來源連結查看。"
+          });
+        } else {
+          p = Promise.all([
+            fetch(h.sourceUrl).then(function (res) {
+              if (!res.ok) throw new Error("HTTP " + res.status);
+              return res.text();
+            }),
+            loadLeadSheets()
+          ]).then(function (results) {
+            var parsed = parseHymnPage(results[0]);
+            if (!parsed.verses.length && !parsed.scoreSourceUrl) throw new Error("no content");
+            var ls = results[1][h.code];
+            var leadsheet = ls ? {
+              key: ls[0], time: ls[1], chords: ls[2], melody: ls[3],
+              sourceUrl: hymnalNetUrl(h) || ""
+            } : null;
+            return {
+              verses: parsed.verses,
+              scoreUrl: parsed.scoreSourceUrl,
+              audios: parsed.audios,
+              leadsheet: leadsheet,
+              error: null
+            };
+          }).catch(function () {
+            return {
+              verses: [], scoreUrl: null, audios: [], leadsheet: null,
+              error: "目前無法載入歌詞與歌譜，請檢查網路後再試一次。"
+            };
+          });
+        }
+        contentCache.set(h.code, p);
+        return p;
+      }
+
+      function renderHymn(code) {
+        var h = BY_CODE[code];
+        if (!h) {
+          app.innerHTML = backBarHtml("詩歌", "", undefined) +
+            '<p class="center dim" style="padding:2rem 0">找不到這首詩歌。</p>';
+          return;
+        }
+        markRecent(h);
+        var sibs = BY_COL[h.collection] || [];
+        var idx = sibs.indexOf(h);
+        var neighbors = [sibs[idx - 1], sibs[idx + 1]].filter(Boolean);
+        var sameTitle = HYMNS.filter(function (x) { return x.title === h.title && x.code !== h.code; });
+        sameTitle.sort(function (a, b) {
+          return (COL_BY_ID[a.collection].order - COL_BY_ID[b.collection].order) ||
+            (BY_COL[a.collection].indexOf(a) - BY_COL[b.collection].indexOf(b));
+        });
+        var hymnal = hymnalNetUrl(h);
+        var color = colColor(h.collection);
+
+        var state = {
+          tab: "lyrics",
+          fontSize: 19,
+          content: null,
+          typeset: null,
+          images: [],
+          preparing: true,
+          imageError: null,
+          saveMsg: null,
+          copyMsg: null,
+          saving: false
+        };
+
+        app.innerHTML =
+          backBarHtml(colName(h.collection) + " " + h.numberLabel, "", color) +
+          '<div class="hero" style="background:linear-gradient(150deg, ' + color + ", " + color + 'bb)">' +
+          '<div class="c">' + esc(colName(h.collection)) + " · 第 " + esc(h.numberLabel) + " 首</div>" +
+          '<div class="t serif">' + esc(h.title) + "</div>" +
+          (h.category ? '<div class="cat">' + esc(h.category) + "</div>" : "") +
+          "</div>" +
+          '<div class="action-grid">' +
+          '<button type="button" class="save-btn" id="btn-save" disabled>準備歌譜圖片中…</button>' +
+          '<button type="button" class="copy-btn" id="btn-copy" disabled>複製歌詞</button></div>' +
+          '<p class="status" id="hymn-status" role="status"></p>' +
+          '<div class="tabrow"><div class="tabs" role="tablist" aria-label="歌詞與歌譜">' +
+          '<button type="button" role="tab" id="tab-lyrics" class="on" aria-selected="true">歌詞</button>' +
+          '<button type="button" role="tab" id="tab-score" aria-selected="false">歌譜</button></div>' +
+          '<button type="button" class="fav-btn" id="btn-fav"></button></div>' +
+          '<div id="hymn-audios"></div>' +
+          '<div id="hymn-main"><p class="center dim" style="padding:2rem 0">載入歌詞與歌譜中…</p></div>' +
+          '<div class="link-chips">' +
+          '<a class="link-chip" href="' + esc(h.sourceUrl) + '" target="_blank" rel="noreferrer">來源：' + esc(h.sourceName) + " ↗</a>" +
+          (hymnal ? '<a class="link-chip" href="' + esc(hymnal) + '" target="_blank" rel="noreferrer">hymnal.net ↗</a>' : "") +
+          "</div>" +
+          (sameTitle.length
+            ? '<section class="section-block" aria-label="同名詩歌交叉參照"><h2 class="section-title serif">同名詩歌亦見於</h2>' + hymnListHtml(sameTitle, true) + "</section>"
+            : "") +
+          (neighbors.length
+            ? '<nav class="neighbor-nav" aria-label="上一首下一首">' + neighbors.map(function (n) {
+                var prev = sibs.indexOf(n) < idx;
+                return '<button type="button" class="neighbor-btn" data-open="' + esc(n.code) + '">' +
+                  '<span class="k">' + (prev ? "上一首" : "下一首") + " · " + esc(colName(n.collection)) + " " + esc(n.numberLabel) + "</span>" +
+                  '<span class="t serif">' + esc(n.title) + "</span></button>";
+              }).join("") + "</nav>"
+            : "");
+
+        var favBtn = document.getElementById("btn-fav");
+        function paintFav() {
+          var fav = getFavorites().has(h.code);
+          favBtn.textContent = fav ? "★ 已收藏" : "☆ 收藏";
+          favBtn.className = "fav-btn" + (fav ? " on" : "");
+          favBtn.setAttribute("aria-label", fav ? "取消收藏" : "加入收藏");
+          favBtn.setAttribute("aria-pressed", fav ? "true" : "false");
+        }
+        paintFav();
+        favBtn.addEventListener("click", function () { toggleFavorite(h.code); paintFav(); });
+
+        var saveBtn = document.getElementById("btn-save");
+        var copyBtn = document.getElementById("btn-copy");
+        var statusEl = document.getElementById("hymn-status");
+        function setStatus() {
+          var msg = state.imageError || state.saveMsg || state.copyMsg || "";
+          statusEl.textContent = msg;
+          statusEl.className = "status" + (state.imageError ? " err-text" : "");
+          statusEl.style.display = msg ? "" : "none";
+        }
+        function paintSaveBtn() {
+          saveBtn.disabled = !state.images.length || state.saving;
+          saveBtn.textContent = state.preparing ? "準備歌譜圖片中…" : state.saving ? "儲存中…" : "儲存歌譜圖片";
+        }
+        paintSaveBtn();
+
+        saveBtn.addEventListener("click", function () {
+          if (!state.images.length || state.saving) return;
+          state.saving = true;
+          state.saveMsg = null;
+          state.imageError = null;
+          paintSaveBtn(); setStatus();
+          try {
+            state.images.forEach(function (img) {
+              var a = document.createElement("a");
+              a.href = img.url;
+              a.download = img.name;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+            });
+            state.saveMsg = state.images.length > 1
+              ? "已儲存 " + state.images.length + " 張歌譜圖片，請到 LINE 對話裡附加圖片傳送。"
+              : "已儲存歌譜圖片，請到 LINE 對話裡附加圖片傳送。";
+          } catch (e) {
+            state.tab = "score";
+            paintTabs(); paintMain();
+            state.saveMsg = "儲存失敗，請在「歌譜」分頁長按歌譜圖片儲存。";
+          }
+          state.saving = false;
+          paintSaveBtn(); setStatus();
+        });
+
+        copyBtn.addEventListener("click", function () {
+          var text = lyricsText(h, state.content ? state.content.verses : []);
+          function done(ok) {
+            state.copyMsg = ok ? "已複製完整歌詞，可貼到 LINE。" : "複製失敗，請長按歌詞手動複製。";
+            setStatus();
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallback(); });
+          } else { fallback(); }
+          function fallback() {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = false;
+            try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+            ta.remove();
+            done(ok);
+          }
+        });
+
+        var tabLyrics = document.getElementById("tab-lyrics");
+        var tabScore = document.getElementById("tab-score");
+        function paintTabs() {
+          tabLyrics.className = state.tab === "lyrics" ? "on" : "";
+          tabScore.className = state.tab === "score" ? "on" : "";
+          tabLyrics.setAttribute("aria-selected", state.tab === "lyrics" ? "true" : "false");
+          tabScore.setAttribute("aria-selected", state.tab === "score" ? "true" : "false");
+        }
+        tabLyrics.addEventListener("click", function () { state.tab = "lyrics"; paintTabs(); paintMain(); });
+        tabScore.addEventListener("click", function () { state.tab = "score"; paintTabs(); paintMain(); });
+
+        function paintMain() {
+          var main = document.getElementById("hymn-main");
+          if (!main) return;
+          var c = state.content;
+          if (!c) {
+            main.innerHTML = '<p class="center dim" style="padding:2rem 0">載入歌詞與歌譜中…</p>';
+            return;
+          }
+          if (c.error) {
+            main.innerHTML = '<div class="center" style="padding:1.5rem 0"><p class="dim">' + esc(c.error) + "</p>" +
+              '<button type="button" class="accent-btn" id="btn-retry" style="margin-top:0.75rem;padding:0.625rem 1.5rem">再試一次</button></div>';
+            document.getElementById("btn-retry").addEventListener("click", function () {
+              contentCache.delete(h.code);
+              renderHymn(code);
+            });
+            return;
+          }
+          if (state.tab === "lyrics") {
+            if (!c.verses.length) {
+              main.innerHTML = '<p class="center dim" style="padding:2rem 0">這首詩歌目前沒有可直接顯示的歌詞，可點下方來源連結查看。</p>';
+              return;
+            }
+            var html = '<div class="fontctl" role="group" aria-label="歌詞字體大小">' +
+              '<button type="button" id="font-minus" aria-label="縮小字體">A−</button>' +
+              '<button type="button" id="font-plus" aria-label="放大字體">A＋</button></div>';
+            html += '<article class="lyrics-card serif" aria-label="' + esc(h.title) + '歌詞">';
+            c.verses.forEach(function (v) {
+              html += "<section>";
+              if (v.label) html += '<div class="vlabel">' + esc(v.label) + "</div>";
+              v.lines.forEach(function (line) {
+                html += '<p style="font-size:' + state.fontSize + 'px">' + esc(line) + "</p>";
+              });
+              html += "</section>";
+            });
+            html += "</article>";
+            main.innerHTML = html;
+            document.getElementById("font-minus").addEventListener("click", function () {
+              state.fontSize = Math.max(15, state.fontSize - 2); paintMain();
+            });
+            document.getElementById("font-plus").addEventListener("click", function () {
+              state.fontSize = Math.min(27, state.fontSize + 2); paintMain();
+            });
+          } else {
+            if (state.typeset) {
+              main.innerHTML = typesetSheetHtml(
+                state.typeset,
+                String(h.number).padStart(4, "0"),
+                h.title,
+                colName(h.collection) + "第" + h.numberLabel + "首 " + h.title + " 歌譜"
+              );
+            } else if (state.images.length) {
+              var html2 = '<div class="score-imgs">';
+              state.images.forEach(function (img, i) {
+                html2 += '<img class="score-img" src="' + img.url + '" alt="' +
+                  esc(colName(h.collection) + "第" + h.numberLabel + "首 " + h.title + " 歌譜" + (state.images.length > 1 ? "第 " + (i + 1) + " 頁" : "")) + '">';
+              });
+              html2 += "</div>";
+              main.innerHTML = html2;
+            } else if (c.scoreUrl) {
+              main.innerHTML = state.preparing
+                ? '<p class="center dim" style="padding:2rem 0">歌譜載入中…</p>'
+                : '<p class="center dim" style="padding:2rem 0">歌譜載入失敗，請切回歌詞或點下方來源連結。</p>';
+            } else {
+              main.innerHTML = '<p class="center dim" style="padding:2rem 0">這首詩歌目前沒有可直接顯示的歌譜，可點下方來源連結查看。</p>';
+            }
+          }
+        }
+
+        fetchHymnContent(h).then(function (content) {
+          if (view.kind !== "hymn" || view.code !== code) return;
+          state.content = content;
+          copyBtn.disabled = !content.verses.length;
+          var audiosEl = document.getElementById("hymn-audios");
+          if (audiosEl && content.audios.length) {
+            audiosEl.innerHTML = content.audios.map(function (a) {
+              return '<div class="audio-row"><span class="lb">' + esc(a.label) + '</span>' +
+                '<audio controls preload="none" src="' + esc(a.url) + '" aria-label="' + esc(h.title + " " + a.label) + '"></audio></div>';
+            }).join("");
+          }
+          if (content.leadsheet && content.verses.length) {
+            try { state.typeset = buildTypeset(content.leadsheet, content.verses); } catch (e) { state.typeset = null; }
+          }
+          paintMain();
+          // Prepare save-ready score images ahead of time.
+          var baseName = (colName(h.collection) + "第" + h.numberLabel + "首_" + h.title + "_歌譜").replace(/[\\/:*?"<>|]/g, "");
+          var prep;
+          if (state.typeset) {
+            prep = renderTypesetPng(state.typeset, {
+              numberText: String(h.number).padStart(4, "0"), title: h.title
+            }, baseName + ".png").then(function (img) { return img ? [img] : []; });
+          } else if (content.scoreUrl) {
+            prep = renderPdfImages(content.scoreUrl, baseName).catch(function () { return []; });
+          } else {
+            prep = Promise.resolve([]);
+          }
+          prep.then(function (images) {
+            if (view.kind !== "hymn" || view.code !== code) {
+              images.forEach(function (img) { URL.revokeObjectURL(img.url); });
+              return;
+            }
+            state.images = images;
+            state.preparing = false;
+            if (!images.length && (state.typeset || content.scoreUrl)) {
+              state.imageError = "歌譜圖片產生失敗，請重新打開這首再試。";
+            }
+            paintSaveBtn(); setStatus();
+            if (state.tab === "score") paintMain();
+          });
+          if (!state.typeset && !content.scoreUrl) {
+            state.preparing = false;
+            paintSaveBtn();
+          }
+        });
+      }
+
+      function renderAbout() {
+        var counts = {};
+        HYMNS.forEach(function (h) { counts[h.collection] = (counts[h.collection] || 0) + 1; });
+        var html = backBarHtml("收錄範圍與來源", "", undefined);
+        html += '<div class="about-stack">';
+        html += '<section class="about-card"><h2 class="serif">詩歌收藏（各收藏分開編號）</h2><ul>';
+        COLLECTIONS.forEach(function (c) {
+          html += '<li><span class="swatch" style="background:' + c.color + '" aria-hidden="true"></span><span><strong>' +
+            esc(c.name) + "</strong>（" + esc(c.range) + "）：已收錄 " + (counts[c.id] || 0) + " 首。" + esc(c.note) + "。</span></li>";
+        });
+        html += "</ul>";
+        html += "<p>曲目索引來自公開的「湧流北投詩歌資料庫」（flowingstream.org，台北市召會北投大區），紅本新詩另補 67、71 兩首經公開來源查證者。藍本新詩公開索引目前僅查得部分曲目，未查得的編號不捏造曲名，待來源補齊後更新。</p>";
+        html += "<p>青年詩歌、福音詩歌屬早期詩集，內容多已編入詩歌本（1968 整編本）與補充本；標語詩歌屬歷年特會專輯，故不另立收藏，避免與既有編號重複冒充。同名詩歌在不同收藏的編號，可在單首頁面「同名詩歌亦見於」交叉參照。</p>";
+        html += "</section>";
+        html += '<section class="about-card"><h2 class="serif">歌詞版權</h2>';
+        html += "<p>點開詩歌，大多數歌詞與歌譜會直接在 app 內顯示；少數尚待補齊者會提供來源連結，並可切換分頁、播放來源提供的伴奏／純唱音檔（若有）。「儲存歌譜圖片」會把歌譜做成 PNG 圖片存到裝置（多頁會逐張儲存），再到 LINE 對話裡自己附加圖片傳送，歌詞可複製備援。歌詞與歌譜來自公開的湧流北投詩歌資料庫，版權屬出版者（臺灣福音書房等）；每首下方保留來源連結，詩歌本與補充本另附 hymnal.net。</p>";
+        html += "<p>歌譜形式：詩歌本（1–780 首）與補充本改用簡譜形式——上方標調性與拍號、粉紅色和弦在小節上方、歌詞逐字對齊音符下方（旋律與和弦資料來自 hymnal.net）。</p>";
+        html += "<p>尚未換成粉紅和弦簡譜、維持原歌譜（已裁掉白邊放大）的有：新歌頌詠全部 172 首、紅本新詩全部 69 首、藍本新詩全部 11 首、兒童詩歌全部 330 首、台語詩歌全部 28 首、其他詩歌全部 92 首，以及詩歌本附 1–6——這些收藏在 hymnal.net 沒有對應編號的和弦簡譜資料。詩歌本／補充本中若個別詩歌歌詞與旋律對不齊（例如補充本 930 最後一節副歌），也自動保留原歌譜，不硬湊；這類例外逐首判斷，未全量盤點數量。</p>";
+        html += "<p>原本就缺的現況：藍本新詩公開索引僅查得 11 首（1、2、16、36、44、54、60、66、70、86、92），其餘編號尚未查得曲目；紅本新詩 67「我們又來在一起」、71「信你愛你望你」的公開來源沒有可直接載入的歌詞與歌譜，點開只有來源連結，也沒有歌譜圖片可儲存。</p>";
+        html += "</section>";
+        html += '<section class="about-card"><h2 class="serif">主畫面版說明</h2>';
+        html += "<p>這是主畫面版：曲目索引（共 " + TOTAL + " 首）與粉紅和弦簡譜資料已內建在 app 裡；歌詞、原歌譜與音檔在點開詩歌時向來源網站即時載入，需要網路連線。收藏與最近閱讀改存在這台裝置上，不會同步到其他裝置；清除瀏覽器資料會一併清掉收藏紀錄。</p>";
+        html += "<p>加入主畫面：iPhone 用 Safari 開啟本頁，點「分享」→「加入主畫面」；Android 用 Chrome 開啟，點右上選單 →「加入主畫面」。之後點主畫面上的詩歌圖示就能直接全螢幕使用。</p>";
+        html += '<p class="dim" style="font-size:0.875rem">曲目索引匯出時間：2026 年 12 月 20 日</p>';
+        html += "</section>";
+        html += "</div>";
+        app.innerHTML = html;
+      }
+
+      function render() {
+        if (view.kind === "home") renderHome();
+        else if (view.kind === "collection") renderCollection(view.id);
+        else if (view.kind === "hymn") renderHymn(view.code);
+        else if (view.kind === "about") renderAbout();
+      }
+
+      // Global click delegation for hymn rows, collection cards and nav buttons.
+      document.addEventListener("click", function (e) {
+        var open = e.target.closest("[data-open]");
+        if (open) { go({ kind: "hymn", code: open.getAttribute("data-open") }); return; }
+        var col = e.target.closest("[data-col]");
+        if (col) { go({ kind: "collection", id: col.getAttribute("data-col") }); return; }
+        var nav = e.target.closest("[data-nav]");
+        if (nav) { go({ kind: nav.getAttribute("data-nav") }); }
+      });
+
+      render();
+</script>
+  </body>
+</html>
