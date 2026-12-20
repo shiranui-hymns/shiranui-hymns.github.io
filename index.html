@@ -135,18 +135,12 @@
       .hero .t { margin-top: 0.25rem; font-size: 1.875rem; font-weight: 900; }
       .hero .cat { margin-top: 0.25rem; font-size: 0.875rem; opacity: 0.85; }
 
-      .action-grid { margin-top: 0.75rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
       .save-btn {
-        display: flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 999px;
-        padding: 0.875rem 0.5rem; font-size: 1rem; font-weight: 700; color: #fff; background: #06c755;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+        border-radius: 999px; border: 1px solid #06c755;
+        padding: 0.625rem 1.25rem; font-weight: 700; color: #fff; background: #06c755;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.15); white-space: nowrap;
       }
       .save-btn:disabled { opacity: 0.4; }
-      .copy-btn {
-        border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
-        padding: 0.875rem 0.5rem; font-size: 1rem; font-weight: 700;
-      }
-      .copy-btn:disabled { opacity: 0.4; }
 
       .tabrow { margin-top: 1rem; display: flex; align-items: center; gap: 0.5rem; }
       .tabs { display: flex; flex: 1; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); padding: 0.25rem; }
@@ -1322,13 +1316,11 @@
           '<div class="t serif">' + esc(h.title) + "</div>" +
           (h.category ? '<div class="cat">' + esc(h.category) + "</div>" : "") +
           "</div>" +
-          '<div class="action-grid">' +
-          '<button type="button" class="save-btn" id="btn-save" disabled>準備歌譜圖片中…</button>' +
-          '<button type="button" class="copy-btn" id="btn-copy" disabled>複製歌詞</button></div>' +
           '<p class="status" id="hymn-status" role="status"></p>' +
           '<div class="tabrow"><div class="tabs" role="tablist" aria-label="歌詞與歌譜">' +
           '<button type="button" role="tab" id="tab-lyrics" class="on" aria-selected="true">歌詞</button>' +
           '<button type="button" role="tab" id="tab-score" aria-selected="false">歌譜</button></div>' +
+          '<button type="button" class="save-btn" id="btn-save" disabled>準備中…</button>' +
           '<button type="button" class="fav-btn" id="btn-fav"></button></div>' +
           '<div id="hymn-audios"></div>' +
           '<div id="hymn-main"><p class="center dim" style="padding:2rem 0">載入歌詞與歌譜中…</p></div>' +
@@ -1360,7 +1352,6 @@
         favBtn.addEventListener("click", function () { toggleFavorite(h.code); paintFav(); });
 
         var saveBtn = document.getElementById("btn-save");
-        var copyBtn = document.getElementById("btn-copy");
         var statusEl = document.getElementById("hymn-status");
         function setStatus() {
           var msg = state.imageError || state.saveMsg || state.copyMsg || "";
@@ -1370,7 +1361,7 @@
         }
         function paintSaveBtn() {
           saveBtn.disabled = !state.images.length || state.saving;
-          saveBtn.textContent = state.preparing ? "準備歌譜圖片中…" : state.saving ? "儲存中…" : "儲存歌譜圖片";
+          saveBtn.textContent = state.preparing ? "準備中…" : state.saving ? "分享中…" : "分享";
         }
         paintSaveBtn();
 
@@ -1380,46 +1371,45 @@
           state.saveMsg = null;
           state.imageError = null;
           paintSaveBtn(); setStatus();
-          try {
-            state.images.forEach(function (img) {
-              var a = document.createElement("a");
-              a.href = img.url;
-              a.download = img.name;
-              document.body.appendChild(a);
-              a.click();
-              a.remove();
-            });
-            state.saveMsg = state.images.length > 1
-              ? "已儲存 " + state.images.length + " 張歌譜圖片，請到 LINE 對話裡附加圖片傳送。"
-              : "已儲存歌譜圖片，請到 LINE 對話裡附加圖片傳送。";
-          } catch (e) {
-            state.tab = "score";
-            paintTabs(); paintMain();
-            state.saveMsg = "儲存失敗，請在「歌譜」分頁長按歌譜圖片儲存。";
+          function finish(msg) {
+            state.saving = false;
+            if (msg) state.saveMsg = msg;
+            paintSaveBtn(); setStatus();
           }
-          state.saving = false;
-          paintSaveBtn(); setStatus();
-        });
-
-        copyBtn.addEventListener("click", function () {
-          var text = lyricsText(h, state.content ? state.content.verses : []);
-          function done(ok) {
-            state.copyMsg = ok ? "已複製完整歌詞，可貼到 LINE。" : "複製失敗，請長按歌詞手動複製。";
-            setStatus();
+          function downloadFallback() {
+            try {
+              state.images.forEach(function (img) {
+                var a = document.createElement("a");
+                a.href = img.url;
+                a.download = img.name;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+              });
+              finish(state.images.length > 1
+                ? "已儲存 " + state.images.length + " 張歌譜圖片，請到 LINE 對話裡附加圖片傳送。"
+                : "已儲存歌譜圖片，請到 LINE 對話裡附加圖片傳送。");
+            } catch (e) {
+              state.tab = "score";
+              paintTabs(); paintMain();
+              finish("儲存失敗，請在「歌譜」分頁長按歌譜圖片儲存。");
+            }
           }
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallback(); });
-          } else { fallback(); }
-          function fallback() {
-            var ta = document.createElement("textarea");
-            ta.value = text;
-            document.body.appendChild(ta);
-            ta.select();
-            var ok = false;
-            try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
-            ta.remove();
-            done(ok);
-          }
+          // 只分享歌譜圖片本身：不帶標題、不帶文字、不帶網址。
+          if (navigator.share && navigator.canShare) {
+            Promise.all(state.images.map(function (img) {
+              return fetch(img.url).then(function (r) { return r.blob(); }).then(function (blob) {
+                return new File([blob], img.name, { type: blob.type || "image/png" });
+              });
+            })).then(function (files) {
+              var payload = { files: files };
+              if (navigator.canShare(payload)) {
+                navigator.share(payload).then(function () { finish(null); }, function (err) {
+                  if (err && err.name === "AbortError") { finish(null); } else { downloadFallback(); }
+                });
+              } else { downloadFallback(); }
+            }).catch(function () { downloadFallback(); });
+          } else { downloadFallback(); }
         });
 
         var tabLyrics = document.getElementById("tab-lyrics");
@@ -1504,7 +1494,6 @@
         fetchHymnContent(h).then(function (content) {
           if (view.kind !== "hymn" || view.code !== code) return;
           state.content = content;
-          copyBtn.disabled = !content.verses.length;
           var audiosEl = document.getElementById("hymn-audios");
           if (audiosEl && content.audios.length) {
             audiosEl.innerHTML = content.audios.map(function (a) {
@@ -1563,7 +1552,7 @@
         html += "<p>青年詩歌、福音詩歌屬早期詩集，內容多已編入詩歌本（1968 整編本）與補充本；標語詩歌屬歷年特會專輯，故不另立收藏，避免與既有編號重複冒充。同名詩歌在不同收藏的編號，可在單首頁面「同名詩歌亦見於」交叉參照。</p>";
         html += "</section>";
         html += '<section class="about-card"><h2 class="serif">歌詞版權</h2>';
-        html += "<p>點開詩歌，大多數歌詞與歌譜會直接在 app 內顯示；少數尚待補齊者會提供來源連結，並可切換分頁、播放來源提供的伴奏／純唱音檔（若有）。「儲存歌譜圖片」會把歌譜做成 PNG 圖片存到裝置（多頁會逐張儲存），再到 LINE 對話裡自己附加圖片傳送，歌詞可複製備援。歌詞與歌譜來自公開的湧流北投詩歌資料庫，版權屬出版者（臺灣福音書房等）；每首下方保留來源連結，詩歌本與補充本另附 hymnal.net。</p>";
+        html += "<p>點開詩歌，大多數歌詞與歌譜會直接在 app 內顯示；少數尚待補齊者會提供來源連結，並可切換分頁、播放來源提供的伴奏／純唱音檔（若有）。「分享」會開啟手機的分享選單，只傳送歌譜 PNG 圖片（多頁會一次全傳），可在選單裡選 LINE 傳給好友或群組；若裝置不支援分享，則會改把歌譜圖片存到裝置，再到 LINE 對話裡自己附加圖片傳送。歌詞與歌譜來自公開的湧流北投詩歌資料庫，版權屬出版者（臺灣福音書房等）；每首下方保留來源連結，詩歌本與補充本另附 hymnal.net。</p>";
         html += "<p>歌譜形式：詩歌本（1–780 首）與補充本改用簡譜形式——上方標調性與拍號、粉紅色和弦在小節上方、歌詞逐字對齊音符下方（旋律與和弦資料來自 hymnal.net）。</p>";
         html += "<p>尚未換成粉紅和弦簡譜、維持原歌譜（已裁掉白邊放大）的有：新歌頌詠全部 172 首、紅本新詩全部 69 首、藍本新詩全部 11 首、兒童詩歌全部 330 首、台語詩歌全部 28 首、其他詩歌全部 92 首，以及詩歌本附 1–6——這些收藏在 hymnal.net 沒有對應編號的和弦簡譜資料。詩歌本／補充本中若個別詩歌歌詞與旋律對不齊（例如補充本 930 最後一節副歌），也自動保留原歌譜，不硬湊；這類例外逐首判斷，未全量盤點數量。</p>";
         html += "<p>原本就缺的現況：藍本新詩公開索引僅查得 11 首（1、2、16、36、44、54、60、66、70、86、92），其餘編號尚未查得曲目；紅本新詩 67「我們又來在一起」、71「信你愛你望你」的公開來源沒有可直接載入的歌詞與歌譜，點開只有來源連結，也沒有歌譜圖片可儲存。</p>";
