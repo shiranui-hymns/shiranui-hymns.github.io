@@ -442,6 +442,8 @@
         var section = "verse";
         var hasChorusMarker = false;
         var inSlur = false;
+        var openSlurId = 0;
+        var slurSeq = 0;
         function flush(breakAfter) {
           if (current.length) measures.push({ slots: current, breakAfter: breakAfter });
           current = [];
@@ -495,13 +497,28 @@
             var accidental = core.includes("#") ? "♯" : core.includes("b") ? "♭" : "";
             var duration = (underline === 2 ? 0.25 : underline === 1 ? 0.5 : 1) * (dotted ? 1.5 : 1);
             var attack = digit !== "0" && !inSlur;
-            current.push({
+            var slurStart = 0;
+            var slurEnd = 0;
+            if (token.includes("(") && token.includes(")") && !token.includes(")(")) {
+              slurSeq += 1; slurStart = slurSeq; slurEnd = slurSeq;
+            } else if (token.includes(")(")) {
+              if (openSlurId) slurEnd = openSlurId;
+              slurSeq += 1; openSlurId = slurSeq; slurStart = openSlurId;
+            } else if (token.includes("(")) {
+              if (!openSlurId) { slurSeq += 1; openSlurId = slurSeq; slurStart = openSlurId; }
+            } else if (token.includes(")")) {
+              if (openSlurId) { slurEnd = openSlurId; openSlurId = 0; }
+            }
+            var slot = {
               kind: digit === "0" ? "rest" : "note",
               digit: digit, accidental: accidental, octave: octave, underline: underline,
               dotted: dotted, duration: duration,
               weight: attack ? Math.max(duration, 0.86) : Math.max(duration, 0.55),
               attack: attack, section: section
-            });
+            };
+            if (slurStart) slot.slurStart = slurStart;
+            if (slurEnd) slot.slurEnd = slurEnd;
+            current.push(slot);
           }
           if (token.includes(")(")) inSlur = true;
           else if (token.includes("(")) inSlur = true;
@@ -772,8 +789,8 @@
           var chordSize = lyricSize * 0.96;
           var chordRowH = chordSize * 1.35;
           var noteRowH = noteSize * 1.62;
-          var lyricRowH = lyricSize * 1.42;
-          var systemGap = lyricSize * 0.7;
+          var lyricRowH = lyricSize * 1.38;
+          var systemGap = lyricSize * 0.62;
           var sectionGap = lyricSize * 1.8;
           var headerH = 148;
 
@@ -831,24 +848,26 @@
 
             var noteY = y + chordRowH + noteSize;
             var slotCenters = [];
+            var slotObjs = [];
             system.measures.forEach(function (measure, mi) {
               var sx = measureX[mi] !== undefined ? measureX[mi] : x0;
               measure.slots.forEach(function (slot) {
                 var w = slot.weight * unit;
                 var center = sx + w / 2;
                 slotCenters.push(center);
+                slotObjs.push(slot);
                 ctx.fillStyle = "#111111";
                 ctx.textAlign = "center";
                 if (slot.kind === "hold") {
                   ctx.font = "400 " + noteSize + "px " + SERIF;
                   ctx.fillText("－", center, noteY);
                 } else {
-                  ctx.font = "400 " + noteSize + "px " + SERIF;
+                  ctx.font = "600 " + noteSize + "px " + SERIF;
                   var digitW = ctx.measureText(slot.digit).width;
                   if (slot.accidental) {
                     ctx.font = "400 " + noteSize * 0.66 + "px " + SERIF;
                     ctx.fillText(slot.accidental, center - digitW / 2 - noteSize * 0.2, noteY - noteSize * 0.28);
-                    ctx.font = "400 " + noteSize + "px " + SERIF;
+                    ctx.font = "600 " + noteSize + "px " + SERIF;
                   }
                   ctx.fillText(slot.digit, center, noteY);
                   if (slot.dotted && slot.kind === "note") {
@@ -880,6 +899,30 @@
               ctx.fillRect(endX - 1, y + chordRowH + noteSize * 0.08, 2, noteRowH - noteSize * 0.3);
               if (isFinal) ctx.fillRect(endX + 6, y + chordRowH + noteSize * 0.08, 5, noteRowH - noteSize * 0.3);
             });
+
+            var openArc = null;
+            var arcs = [];
+            slotObjs.forEach(function (s, idx) {
+              if (s.slurEnd && s.slurEnd !== s.slurStart) {
+                if (openArc && openArc.id === s.slurEnd) {
+                  if (slotCenters[idx] !== openArc.x) arcs.push({ x1: openArc.x, x2: slotCenters[idx] });
+                  openArc = null;
+                }
+              }
+              if (s.slurStart && s.slurStart !== s.slurEnd) {
+                openArc = { id: s.slurStart, x: slotCenters[idx] };
+              }
+            });
+            if (arcs.length) {
+              ctx.strokeStyle = "#111111";
+              ctx.lineWidth = 2.5;
+              arcs.forEach(function (a) {
+                ctx.beginPath();
+                ctx.moveTo(a.x1, noteY - noteSize * 0.98);
+                ctx.quadraticCurveTo((a.x1 + a.x2) / 2, noteY - noteSize * 1.52, a.x2, noteY - noteSize * 0.98);
+                ctx.stroke();
+              });
+            }
 
             system.rows.forEach(function (row, ri) {
               var rowY = y + chordRowH + noteRowH + ri * lyricRowH + lyricSize;
