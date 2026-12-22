@@ -763,22 +763,36 @@
 
       function renderTypesetPng(score, header, fileName) {
         return document.fonts.ready.catch(function () {}).then(function () {
-          var width = 1240;
-          var pad = 56;
-          var gutter = 104;
+          var width = 1080;
+          var pad = 48;
+          var gutter = 96;
           var unit = (width - pad * 2 - gutter) / score.maxWeight;
-          var lyricSize = Math.min(54, unit * 0.94);
+          var lyricSize = Math.min(48, unit * 0.94);
           var noteSize = lyricSize * 1.14;
           var chordSize = lyricSize * 0.96;
           var chordRowH = chordSize * 1.35;
           var noteRowH = noteSize * 1.62;
           var lyricRowH = lyricSize * 1.42;
-          var systemGap = lyricSize * 0.85;
-          var headerH = 168;
+          var systemGap = lyricSize * 0.7;
+          var sectionGap = lyricSize * 1.8;
+          var headerH = 148;
+
+          function sectionOf(system) {
+            var sec = "";
+            system.measures.forEach(function (m) {
+              m.slots.forEach(function (s) { if (!sec && s.attack) sec = s.section || ""; });
+            });
+            return sec;
+          }
+          var sections = score.systems.map(sectionOf);
+          function gapAfter(i) {
+            if (i >= score.systems.length - 1) return pad * 0.5;
+            return sections[i + 1] !== sections[i] ? sectionGap : systemGap;
+          }
 
           var height = headerH + pad;
-          score.systems.forEach(function (system) {
-            height += chordRowH + noteRowH + system.rows.length * lyricRowH + systemGap;
+          score.systems.forEach(function (system, si) {
+            height += chordRowH + noteRowH + system.rows.length * lyricRowH + gapAfter(si);
           });
           var canvas = document.createElement("canvas");
           canvas.width = width;
@@ -791,14 +805,14 @@
 
           ctx.textAlign = "center";
           ctx.textBaseline = "alphabetic";
-          ctx.font = "900 56px " + SERIF;
-          ctx.fillText(header.numberText + "　" + header.title, width / 2, pad + 56);
+          ctx.font = "900 50px " + SERIF;
+          ctx.fillText(header.numberText + "　" + header.title, width / 2, pad + 50);
           ctx.textAlign = "left";
-          ctx.font = "400 40px " + SERIF;
-          ctx.fillText(score.keyLabel + "　" + score.time, pad, pad + 122);
+          ctx.font = "400 36px " + SERIF;
+          ctx.fillText(score.keyLabel + "　" + score.time, pad, pad + 104);
 
           var y = headerH;
-          score.systems.forEach(function (system) {
+          score.systems.forEach(function (system, si) {
             var x0 = pad + gutter;
             var measureX = [];
             var mx = x0;
@@ -893,7 +907,7 @@
               });
             });
 
-            y += chordRowH + noteRowH + system.rows.length * lyricRowH + systemGap;
+            y += chordRowH + noteRowH + system.rows.length * lyricRowH + gapAfter(si);
           });
 
           return new Promise(function (resolve) {
