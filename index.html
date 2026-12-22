@@ -697,7 +697,7 @@
         var group = [];
         measures.forEach(function (m) {
           group.push(m);
-          if (m.breakAfter || group.length >= 4) { groups.push(group); group = []; }
+          if (m.breakAfter || group.length >= 6) { groups.push(group); group = []; }
         });
         if (group.length) groups.push(group);
 
@@ -781,7 +781,7 @@
 
       function renderTypesetPng(score, header, fileName) {
         return document.fonts.ready.catch(function () {}).then(function () {
-          var width = 1240;
+          var width = 1560;
           var pad = 40;
           var gutter = 54;
           var unit = (width - pad * 2 - gutter) / score.maxWeight;
