@@ -604,7 +604,7 @@
         var shift = isMinor ? tonicSemi - 9 : tonicSemi;
         var preferFlats =
           tonic.includes("b") || ["F", "Dm", "Gm", "Cm", "Fm"].includes(tonic + (isMinor ? "m" : ""));
-        var keyLabel = tonic.replace("b", "♭").replace("#", "♯") + (isMinor ? "小調" : "大調");
+        var keyLabel = tonic.replace("b", "♭").replace("#", "♯") + (isMinor ? "小調" : "");
 
         var parsed = parseMelody(leadsheet.melody);
         if (!parsed) return null;
@@ -1668,7 +1668,7 @@
             } else if (state.typeset) {
               main.innerHTML = typesetSheetHtml(
                 state.typeset,
-                String(h.number).padStart(4, "0"),
+                String(h.number).padStart(3, "0"),
                 h.title,
                 colName(h.collection) + "第" + h.numberLabel + "首 " + h.title + " 歌譜"
               );
@@ -1701,7 +1701,7 @@
           var prep;
           if (state.typeset) {
             prep = renderTypesetPng(state.typeset, {
-              numberText: String(h.number).padStart(4, "0"), title: h.title
+              numberText: String(h.number).padStart(3, "0"), title: h.title
             }, baseName + ".png").then(function (img) { return img ? [img] : []; });
           } else if (content.scoreUrl) {
             prep = renderPdfImages(content.scoreUrl, baseName).catch(function () { return []; });
