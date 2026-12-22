@@ -781,19 +781,19 @@
 
       function renderTypesetPng(score, header, fileName) {
         return document.fonts.ready.catch(function () {}).then(function () {
-          var width = 1080;
-          var pad = 48;
-          var gutter = 96;
+          var width = 1240;
+          var pad = 40;
+          var gutter = 54;
           var unit = (width - pad * 2 - gutter) / score.maxWeight;
-          var lyricSize = Math.min(48, unit * 0.94);
-          var noteSize = lyricSize * 1.14;
-          var chordSize = lyricSize * 0.96;
-          var chordRowH = chordSize * 1.35;
-          var noteRowH = noteSize * 1.62;
-          var lyricRowH = lyricSize * 1.38;
-          var systemGap = lyricSize * 0.62;
-          var sectionGap = lyricSize * 1.8;
-          var headerH = 148;
+          var lyricSize = Math.min(30, unit * 0.94);
+          var noteSize = lyricSize * 1.12;
+          var chordSize = lyricSize * 0.92;
+          var chordRowH = chordSize * 1.3;
+          var noteRowH = noteSize * 1.58;
+          var lyricRowH = lyricSize * 1.24;
+          var systemGap = lyricSize * 0.55;
+          var sectionGap = lyricSize * 1.15;
+          var headerH = 112;
 
           function sectionOf(system) {
             var sec = "";
@@ -823,13 +823,14 @@
 
           ctx.textAlign = "center";
           ctx.textBaseline = "alphabetic";
-          ctx.font = "900 50px " + SERIF;
-          ctx.fillText(header.numberText + "　" + header.title, width / 2, pad + 50);
+          ctx.font = "900 37px " + SERIF;
+          ctx.fillText(header.numberText + "　" + header.title, width / 2, pad + 40);
           ctx.textAlign = "left";
-          ctx.font = "400 36px " + SERIF;
-          ctx.fillText(score.keyLabel + "　" + score.time, pad, pad + 104);
+          ctx.font = "400 27px " + SERIF;
+          ctx.fillText(score.keyLabel + "　" + score.time, 22, pad + 40);
 
           var y = headerH;
+          var seenLabels = {};
           score.systems.forEach(function (system, si) {
             var x0 = pad + gutter;
             var measureX = [];
@@ -879,8 +880,8 @@
                     ctx.beginPath();
                     ctx.arc(
                       center,
-                      slot.octave > 0 ? noteY - noteSize * 1.18 : noteY + noteSize * 0.34,
-                      Math.max(3, noteSize * 0.07),
+                      slot.octave > 0 ? noteY - noteSize * 0.98 : noteY + noteSize * 0.5,
+                      Math.max(2.5, noteSize * 0.065),
                       0, Math.PI * 2
                     );
                     ctx.fill();
@@ -929,7 +930,8 @@
               var rowY = y + chordRowH + noteRowH + ri * lyricRowH + lyricSize;
               ctx.fillStyle = "#111111";
               ctx.font = "400 " + lyricSize + "px " + SERIF;
-              if (row.label) {
+              if (row.label && !seenLabels[row.label]) {
+                seenLabels[row.label] = true;
                 ctx.textAlign = "right";
                 ctx.fillText(row.label, x0 - 10, rowY);
               }
@@ -1655,14 +1657,7 @@
               state.fontSize = Math.min(27, state.fontSize + 2); paintMain();
             });
           } else {
-            if (state.typeset) {
-              main.innerHTML = typesetSheetHtml(
-                state.typeset,
-                String(h.number).padStart(4, "0"),
-                h.title,
-                colName(h.collection) + "第" + h.numberLabel + "首 " + h.title + " 歌譜"
-              );
-            } else if (state.images.length) {
+            if (state.images.length) {
               var html2 = '<div class="score-imgs">';
               state.images.forEach(function (img, i) {
                 html2 += '<img class="score-img" src="' + img.url + '" alt="' +
@@ -1670,6 +1665,13 @@
               });
               html2 += "</div>";
               main.innerHTML = html2;
+            } else if (state.typeset) {
+              main.innerHTML = typesetSheetHtml(
+                state.typeset,
+                String(h.number).padStart(4, "0"),
+                h.title,
+                colName(h.collection) + "第" + h.numberLabel + "首 " + h.title + " 歌譜"
+              );
             } else if (c.scoreUrl) {
               main.innerHTML = state.preparing
                 ? '<p class="center dim" style="padding:2rem 0">歌譜載入中…</p>'
