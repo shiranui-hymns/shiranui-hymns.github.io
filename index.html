@@ -235,15 +235,16 @@
       }
       .sheet .head { text-align: center; font-weight: 900; font-size: 1.55em; }
       .sheet .keyline { font-size: 1.05em; margin: 0.35em 0 0.9em; }
-      .sheet .system { margin-bottom: 1.15em; }
+      .sheet .system { margin-bottom: 1.15em; position: relative; }
       .sheet .system.last { margin-bottom: 0; }
+      .sheet .slur-layer { position: absolute; left: 2.6em; right: 0; top: 0; height: 2.9em; pointer-events: none; }
       .sheet .mrow { display: flex; }
       .sheet .gutter { width: 2.6em; flex-shrink: 0; }
       .sheet .measure { flex-basis: 0; min-width: 0; }
       .sheet .chordrow { position: relative; height: 1.35em; }
       .sheet .chord { position: absolute; font-weight: 700; white-space: nowrap; color: #d6336c; font-size: 0.96em; line-height: 1.2; }
       .sheet .noterow { display: flex; padding: 0.55em 0 0.35em; }
-      .sheet .slot { position: relative; text-align: center; flex-basis: 0; min-width: 0; font-size: 1.14em; line-height: 1.25; }
+      .sheet .slot { position: relative; text-align: center; flex-basis: 0; min-width: 0; font-size: 1.14em; line-height: 1.25; font-weight: 600; }
       .sheet .acc { position: absolute; left: 0.02em; top: -0.32em; font-size: 0.62em; }
       .sheet .octdot { position: absolute; border-radius: 999px; background: #000; width: 0.16em; height: 0.16em; left: calc(50% - 0.08em); }
       .sheet .lyricrow { display: flex; line-height: 1.42; }
@@ -1089,8 +1090,16 @@
         var html = '<div class="sheet serif" role="img" aria-label="' + esc(ariaLabel) + '" style="font-size:' + fontSize + '">';
         html += '<div class="head">' + esc(numberText) + "　" + esc(title) + "</div>";
         html += '<div class="keyline">' + esc(score.keyLabel) + "　" + esc(score.time) + "</div>";
+        var prevSection = null;
         score.systems.forEach(function (system, si) {
-          html += '<div class="system' + (si === score.systems.length - 1 ? " last" : "") + '">';
+          var sysSection = "";
+          system.measures.forEach(function (m) {
+            m.slots.forEach(function (s) { if (!sysSection && s.attack) sysSection = s.section || ""; });
+          });
+          var sectionBreak = si > 0 && sysSection !== prevSection;
+          prevSection = sysSection;
+          html += '<div class="system' + (si === score.systems.length - 1 ? " last" : "") + '"' +
+            (sectionBreak ? ' style="margin-top:1.7em"' : "") + ">";
           html += '<div class="mrow"><div class="gutter"></div>';
           system.measures.forEach(function (measure, mi) {
             var isFinalBar = system.isLast && mi === system.measures.length - 1;
@@ -1120,6 +1129,30 @@
             html += "</div></div>";
           });
           html += "</div>";
+          var totalW = system.measures.reduce(function (sum, m) { return sum + m.weight; }, 0) || 1;
+          var arcs = [];
+          var openA = null;
+          var cum = 0;
+          system.measures.forEach(function (m) {
+            m.slots.forEach(function (s) {
+              var cx = ((cum + s.weight / 2) / totalW) * 1000;
+              if (s.slurEnd && s.slurEnd !== s.slurStart) {
+                if (openA && openA.id === s.slurEnd) {
+                  if (cx !== openA.x) arcs.push([openA.x, cx]);
+                  openA = null;
+                }
+              }
+              if (s.slurStart && s.slurStart !== s.slurEnd) openA = { id: s.slurStart, x: cx };
+              cum += s.weight;
+            });
+          });
+          if (arcs.length) {
+            html += '<svg class="slur-layer" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">' +
+              arcs.map(function (a) {
+                return '<path d="M ' + a[0].toFixed(1) + ' 76 Q ' + ((a[0] + a[1]) / 2).toFixed(1) + ' 14 ' + a[1].toFixed(1) +
+                  ' 76" fill="none" stroke="#111" stroke-width="2" vector-effect="non-scaling-stroke"/>';
+              }).join("") + "</svg>";
+          }
           system.rows.forEach(function (row) {
             html += '<div class="lyricrow"><div class="lyriclabel">' + esc(row.label) + "</div>";
             var start = 0;
