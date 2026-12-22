@@ -102,7 +102,8 @@
       .view-toggle { display: flex; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); padding: 0.2rem; }
       .view-toggle button { border-radius: 999px; padding: 0.35rem 0.9rem; font-size: 0.875rem; font-weight: 700; color: var(--dim); }
       .view-toggle button.on { background: var(--accent); color: var(--on-accent); }
-      .num-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr)); gap: 0.5rem; margin-top: 0.75rem; }
+      .num-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; margin-top: 0.75rem; }
+      @media (min-width: 640px) { .num-grid { grid-template-columns: repeat(10, 1fr); } }
       .num-box {
         position: relative; padding: 0.8rem 0.1rem; border-radius: 0.75rem; border: 1px solid var(--border);
         background: var(--surface); font-size: 1.05rem; font-weight: 700; text-align: center;
