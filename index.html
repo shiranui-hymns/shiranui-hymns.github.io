@@ -915,11 +915,11 @@
             });
             if (arcs.length) {
               ctx.strokeStyle = "#111111";
-              ctx.lineWidth = 2.5;
+              ctx.lineWidth = 3;
               arcs.forEach(function (a) {
                 ctx.beginPath();
-                ctx.moveTo(a.x1, noteY - noteSize * 0.98);
-                ctx.quadraticCurveTo((a.x1 + a.x2) / 2, noteY - noteSize * 1.52, a.x2, noteY - noteSize * 0.98);
+                ctx.moveTo(a.x1, noteY - noteSize * 1.08);
+                ctx.quadraticCurveTo((a.x1 + a.x2) / 2, noteY - noteSize * 1.92, a.x2, noteY - noteSize * 1.08);
                 ctx.stroke();
               });
             }
