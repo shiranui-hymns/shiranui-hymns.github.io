@@ -99,6 +99,16 @@
       .hymn-row .chev { color: var(--dim); }
       .fav-star { color: var(--gold); margin-left: 0.25rem; }
 
+      .view-toggle { display: flex; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); padding: 0.2rem; }
+      .view-toggle button { border-radius: 999px; padding: 0.35rem 0.9rem; font-size: 0.875rem; font-weight: 700; color: var(--dim); }
+      .view-toggle button.on { background: var(--accent); color: var(--on-accent); }
+      .num-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr)); gap: 0.5rem; margin-top: 0.75rem; }
+      .num-box {
+        position: relative; padding: 0.8rem 0.1rem; border-radius: 0.75rem; border: 1px solid var(--border);
+        background: var(--surface); font-size: 1.05rem; font-weight: 700; text-align: center;
+      }
+      .num-box .fav-dot { position: absolute; top: 0.15rem; right: 0.35rem; font-size: 0.7rem; color: var(--gold); }
+
       .plain-btn {
         width: 100%; border-radius: var(--radius); border: 1px solid var(--border);
         background: var(--surface); padding: 0.75rem; font-size: 0.875rem; font-weight: 600;
@@ -1098,6 +1108,19 @@
         return html;
       }
 
+      function numGridHtml(hymns) {
+        if (!hymns.length) return "";
+        var favs = getFavorites();
+        var html = '<div class="num-grid">';
+        hymns.forEach(function (h) {
+          html += '<button type="button" class="num-box serif" data-open="' + esc(h.code) + '" aria-label="' +
+            esc(colName(h.collection) + " " + h.numberLabel + " " + h.title) + '">' + esc(h.numberLabel) +
+            (favs.has(h.code) ? '<span class="fav-dot" aria-hidden="true">★</span>' : "") + "</button>";
+        });
+        html += "</div>";
+        return html;
+      }
+
       function searchAll(query) {
         var q = query.trim();
         if (!q) return [];
@@ -1214,11 +1237,17 @@
           '<input id="col-jump" class="pill-input jump-input" aria-label="跳到編號" placeholder="編號" inputmode="numeric">' +
           '<button type="button" class="accent-btn" id="col-go" disabled>前往</button></div>' +
           '<p id="col-jump-msg" class="status" role="status" style="text-align:left"></p>' +
-          '<p id="col-count" class="dim" style="margin:0.75rem 0 0;font-size:0.875rem"></p>' +
+          '<div class="row-flex" style="align-items:center;margin-top:0.75rem">' +
+          '<p id="col-count" class="dim" style="margin:0;font-size:0.875rem;flex:1"></p>' +
+          '<div class="view-toggle" role="group" aria-label="顯示方式">' +
+          '<button type="button" id="vt-list">列表</button>' +
+          '<button type="button" id="vt-grid">數字</button></div></div>' +
           '<div id="col-list"></div>';
 
         var q = "";
         var jump = "";
+        var mode = "list";
+        try { mode = localStorage.getItem("hymnColView") === "grid" ? "grid" : "list"; } catch (e) {}
         function currentList() {
           var query = q.trim();
           if (!query) return all;
@@ -1230,9 +1259,26 @@
           var list = currentList();
           document.getElementById("col-count").textContent = "共 " + list.length + " 首";
           document.getElementById("col-list").innerHTML =
-            list.length ? hymnListHtml(list, false)
+            list.length ? (mode === "grid" ? numGridHtml(list) : hymnListHtml(list, false))
               : '<p class="center dim" style="padding:2rem 0">' + (q.trim() ? "沒有符合的詩歌。" : "此收藏尚無曲目。") + "</p>";
         }
+        var vtList = document.getElementById("vt-list");
+        var vtGrid = document.getElementById("vt-grid");
+        function paintToggle() {
+          vtList.className = mode === "list" ? "on" : "";
+          vtGrid.className = mode === "grid" ? "on" : "";
+        }
+        vtList.addEventListener("click", function () {
+          mode = "list";
+          try { localStorage.setItem("hymnColView", "list"); } catch (e) {}
+          paintToggle(); updateList();
+        });
+        vtGrid.addEventListener("click", function () {
+          mode = "grid";
+          try { localStorage.setItem("hymnColView", "grid"); } catch (e) {}
+          paintToggle(); updateList();
+        });
+        paintToggle();
         function updateJump() {
           var target = jump ? all.find(function (h) { return h.numberLabel === jump; }) : null;
           document.getElementById("col-go").disabled = !target;
